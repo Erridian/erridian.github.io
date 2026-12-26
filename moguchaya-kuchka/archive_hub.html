@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Могучая кучка — Архив итогов 2022–2026</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0D0F14;
+      --card: rgba(255, 255, 255, 0.04);
+      --border: rgba(255, 255, 255, 0.11);
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(ellipse 80% 50% at 20% 0%, rgba(166, 58, 30, 0.16), transparent 60%),
+        radial-gradient(ellipse 70% 45% at 85% 5%, rgba(37, 99, 235, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .serif { font-family: 'Playfair Display', Georgia, serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .wrap { max-width: 1120px; margin: 0 auto; padding: 64px 24px 80px; }
+
+    .eyebrow {
+      font-size: 0.72rem; font-weight: 700; letter-spacing: 0.2em; text-transform: uppercase;
+      color: #F59E0B;
+    }
+    h1 { font-size: clamp(2.6rem, 6vw, 4.4rem); line-height: 1.05; margin-top: 12px; }
+    h1 em { color: #F59E0B; font-style: italic; }
+    .lead { color: var(--muted); max-width: 680px; margin-top: 14px; font-size: 1.02rem; }
+
+    .totals {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-top: 32px;
+      max-width: 720px;
+    }
+    .tot-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px 20px; }
+    .tot-val { font-size: 1.9rem; font-weight: 700; color: #F8FAFC; }
+    .tot-lbl { font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.1em; color: var(--muted); margin-top: 2px; }
+
+    .grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 20px; margin-top: 44px;
+    }
+    .card {
+      position: relative; display: flex; flex-direction: column; justify-content: space-between;
+      text-decoration: none; color: inherit; border-radius: 18px; padding: 26px;
+      border: 1px solid rgba(255,255,255,0.14);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+    .card:hover { transform: translateY(-4px); box-shadow: 0 18px 40px rgba(0,0,0,0.45); border-color: rgba(255,255,255,0.4); }
+    .y-num { font-size: 2.6rem; font-weight: 700; line-height: 1; }
+    .y-theme { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.14em; font-weight: 700; margin-top: 8px; opacity: 0.85; }
+    .y-desc { font-size: 0.9rem; margin-top: 14px; opacity: 0.9; }
+    .y-meta { margin-top: 20px; padding-top: 14px; border-top: 1px solid rgba(255,255,255,0.18); display: flex; justify-content: space-between; align-items: center; font-size: 0.8rem; }
+
+    /* Individual year palettes */
+    .y2026 { background: linear-gradient(145deg, #FBF8F2, #F2ECE1); color: #1C1917; border-color: #E2DACB; }
+    .y2026 .y-theme { color: #A63A1E; }
+    .y2026 .y-meta { border-top-color: #E2DACB; }
+    .y2026:hover { border-color: #A63A1E; }
+
+    .y2025 { background: linear-gradient(145deg, #0B0F17, #161F30); color: #F1F5F9; }
+    .y2025 .y-num, .y2025 .y-theme { color: #F59E0B; }
+
+    .y2024 { background: linear-gradient(145deg, #F4F7FB, #E2E8F0); color: #0F172A; border-color: #CBD5E1; }
+    .y2024 .y-num { color: #2563EB; }
+    .y2024 .y-theme { color: #E11D48; }
+    .y2024 .y-meta { border-top-color: #CBD5E1; }
+
+    .y2023 { background: linear-gradient(145deg, #071410, #0D2B22); color: #ECFDF5; }
+    .y2023 .y-num { color: #10B981; }
+    .y2023 .y-theme { color: #FBBF24; }
+
+    .y2022 { background: linear-gradient(145deg, #140A1E, #2E1042); color: #FFF1F2; }
+    .y2022 .y-num { color: #FB7185; }
+    .y2022 .y-theme { color: #FDE047; }
+
+    footer { margin-top: 60px; padding-top: 24px; border-top: 1px solid var(--border); color: var(--muted); font-size: 0.85rem; text-align: center; }
+    @media (max-width: 640px) {
+      .totals { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="eyebrow">8 июля 2022 — 26 декабря 2026 · Полный архив беседы</div>
+    <h1 class="serif">Могучая кучка:<br /><em>Антология итогов</em></h1>
+    <p class="lead">
+      Пять лет переписки, мемов, голосовых, встреч, споров и локальной истории — каждый год в своём
+      уникальном оформлении. Выбирай сезон и ныряй в воспоминания!
+    </p>
+
+    <div class="totals">
+      <div class="tot-box">
+        <div class="tot-val serif">72 062</div>
+        <div class="tot-lbl">Сообщений за 5 лет</div>
+      </div>
+      <div class="tot-box">
+        <div class="tot-val serif">2 337</div>
+        <div class="tot-lbl">Расшифрованных ГС</div>
+      </div>
+      <div class="tot-box">
+        <div class="tot-val serif">5</div>
+        <div class="tot-lbl">Уникальных стилей</div>
+      </div>
+    </div>
+
+    <div class="grid">
+      <a href="./2026wrapped/index.html" class="card y2026">
+        <div>
+          <div class="y-num serif">2026</div>
+          <div class="y-theme">Warm Parchment · Большой камбэк</div>
+          <p class="y-desc">Дембель Лёши, приход Алины и Никиты, чистка чата, «бордель», антиподкастерские санкции, 5-летняя антология и пожелания на 2027.</p>
+        </div>
+        <div class="y-meta mono">
+          <span>7 632 сообщ. · 326 ГС</span>
+          <strong>Открыть →</strong>
+        </div>
+      </a>
+
+      <a href="./2025wrapped/index.html" class="card y2025">
+        <div>
+          <div class="y-num serif">2025</div>
+          <div class="y-theme">Midnight Gold · Год перемен</div>
+          <p class="y-desc">8 тыщ за таракана и мышь, «необнимашка», капоэйра, проводы Лёши в армию под «Ореон», приход Ильи и пожелания на 2026.</p>
+        </div>
+        <div class="y-meta mono">
+          <span>6 245 сообщ. · 200 ГС</span>
+          <strong>Открыть →</strong>
+        </div>
+      </a>
+
+      <a href="./2024wrapped/index.html" class="card y2024">
+        <div>
+          <div class="y-num serif">2024</div>
+          <div class="y-theme">Swiss Arctic · Перезагрузка</div>
+          <p class="y-desc">Абсолютный пик июня (2 165!), приход Маши, Сергея, Василисы и Виктории, пальма Друк, Wildberries и «Пенсия, общий сбор».</p>
+        </div>
+        <div class="y-meta mono">
+          <span>13 438 сообщ. · 204 ГС</span>
+          <strong>Открыть →</strong>
+        </div>
+      </a>
+
+      <a href="./2023wrapped/index.html" class="card y2023">
+        <div>
+          <div class="y-num serif">2023</div>
+          <div class="y-theme">Emerald Forest · Марафон 364/365</div>
+          <p class="y-desc">3 961 фотография, Суперкон, окрошка с манго, «игровой куколд», «Свидетели пива» и 25 опросов за год.</p>
+        </div>
+        <div class="y-meta mono">
+          <span>21 284 сообщ. · 294 ГС</span>
+          <strong>Открыть →</strong>
+        </div>
+      </a>
+
+      <a href="./2022wrapped/index.html" class="card y2022">
+        <div>
+          <div class="y-num serif">2022</div>
+          <div class="y-theme">Sunset Synth · Основание</div>
+          <p class="y-desc">Рождение чата 8 июля («ТокСиСити» → «Могучая кучка»), 8 870 в августе, 220 вольт из земли и великий срач 22 августа.</p>
+        </div>
+        <div class="y-meta mono">
+          <span>23 463 сообщ. · 1 313 ГС</span>
+          <strong>Открыть →</strong>
+        </div>
+      </a>
+    </div>
+
+    <footer>
+      Могучая кучка · Красноярск — Владикавказ — Сахалин · 2022–2026
+    </footer>
+  </div>
+</body>
+</html>

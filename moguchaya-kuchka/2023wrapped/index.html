@@ -1,0 +1,492 @@
+<!doctype html>
+<html lang="ru" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Могучая кучка — Итоги 2023 года</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Lora:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #071410;
+      --surface: rgba(16, 185, 129, 0.055);
+      --surface-hover: rgba(16, 185, 129, 0.11);
+      --border: rgba(16, 185, 129, 0.22);
+      --text: #ECFDF5;
+      --muted: #86B5A3;
+      --emerald: #10B981;
+      --gold: #FBBF24;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background:
+        radial-gradient(ellipse 75% 50% at 80% 0%, rgba(16, 185, 129, 0.16), transparent 60%),
+        radial-gradient(ellipse 65% 45% at 10% 10%, rgba(251, 191, 36, 0.08), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      font-family: 'Inter', system-ui, sans-serif;
+      line-height: 1.55;
+      min-height: 100vh;
+    }
+    .serif { font-family: 'Lora', Georgia, serif; }
+    .mono { font-family: 'JetBrains Mono', monospace; }
+    .wrap { max-width: 1160px; margin: 0 auto; padding: 0 24px; }
+
+    header {
+      position: sticky; top: 0; z-index: 40;
+      background: rgba(7, 20, 16, 0.88); backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 15px 0; }
+    .brand { font-size: 1.18rem; font-weight: 700; color: var(--text); text-decoration: none; white-space: nowrap; }
+    .brand span { color: var(--emerald); }
+    nav { display: flex; gap: 18px; flex-wrap: wrap; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.84rem; font-weight: 600; transition: color 0.15s; white-space: nowrap; }
+    nav a:hover { color: var(--gold); }
+
+    section { padding: 68px 0; border-bottom: 1px solid var(--border); }
+    .eyebrow { font-size: 0.72rem; font-weight: 700; letter-spacing: 0.18em; text-transform: uppercase; color: var(--emerald); }
+    h1 { font-size: clamp(2.6rem, 6vw, 4.5rem); line-height: 1.05; margin-top: 12px; }
+    h1 em { color: var(--gold); font-style: italic; }
+    h2 { font-size: clamp(1.9rem, 3.8vw, 2.7rem); line-height: 1.15; margin-top: 10px; }
+    .lead { color: var(--muted); max-width: 720px; margin-top: 12px; font-size: 1rem; }
+
+    .hero-grid { display: grid; grid-template-columns: 1.25fr 0.75fr; gap: 32px; margin-top: 22px; align-items: start; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 18px; padding: 24px; }
+    .podium-item { display: flex; justify-content: space-between; align-items: center; padding: 13px 0; border-bottom: 1px solid var(--border); }
+    .podium-item:last-child { border-bottom: none; padding-bottom: 0; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-top: 36px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 22px; }
+    .kpi-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 2.35rem; font-weight: 700; margin-top: 8px; }
+    .kpi-val.emerald { color: var(--emerald); }
+    .kpi-val.gold { color: var(--gold); }
+    .kpi-sub { font-size: 0.8rem; color: var(--muted); margin-top: 4px; }
+
+    .lex-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin-top: 24px; }
+    .lex-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+
+    .chart-grid { display: grid; grid-template-columns: 1.6fr 0.9fr; gap: 22px; margin-top: 28px; }
+    .bars-12 { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; align-items: end; height: 230px; margin-top: 22px; }
+    .bar-btn { background: none; border: none; color: inherit; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+    .bar-fill { width: 100%; border-radius: 8px 8px 2px 2px; background: rgba(134, 181, 163, 0.3); transition: all 0.2s; }
+    .bar-btn:hover .bar-fill { background: rgba(16, 185, 129, 0.65); }
+    .bar-btn.active .bar-fill { background: linear-gradient(180deg, #FBBF24, #D97706); }
+    .bar-num { font-size: 0.65rem; color: var(--muted); margin-bottom: 5px; }
+    .bar-btn.active .bar-num { color: var(--gold); font-weight: 700; }
+    .bar-lbl { font-size: 0.68rem; color: var(--muted); margin-top: 7px; }
+    .bar-btn.active .bar-lbl { color: var(--text); font-weight: 700; }
+
+    .bars-24 { display: grid; grid-template-columns: repeat(24, 1fr); gap: 4px; align-items: end; height: 120px; margin-top: 16px; }
+    .h-bar { width: 100%; border-radius: 4px 4px 1px 1px; background: rgba(16, 185, 129, 0.35); }
+    .h-bar.peak { background: var(--gold); }
+
+    .threads-layout { display: grid; grid-template-columns: 0.85fr 1.15fr; gap: 20px; margin-top: 28px; }
+    .thread-btn { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; color: var(--text); cursor: pointer; margin-bottom: 8px; }
+    .thread-btn.active { border-color: var(--gold); background: rgba(251, 191, 36, 0.12); }
+    .excerpt { padding: 10px 14px; border-left: 3px solid var(--emerald); background: rgba(255,255,255,0.03); border-radius: 0 8px 8px 0; margin-top: 10px; font-size: 0.92rem; }
+
+    .media-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-top: 28px; }
+    .emoji-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 12px; }
+    .emoji-cell { background: rgba(255,255,255,0.04); border: 1px solid var(--border); border-radius: 10px; padding: 10px 4px; text-align: center; }
+
+    .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 20px; }
+    .pill { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 8px 16px; border-radius: 999px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .pill.active { background: var(--emerald); color: #071410; border-color: var(--emerald); }
+    .member-list { margin-top: 18px; display: grid; gap: 8px; }
+    .member-row { display: grid; grid-template-columns: 36px 200px 1fr 90px; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 11px 16px; }
+    .m-track { height: 8px; background: rgba(255,255,255,0.07); border-radius: 999px; overflow: hidden; }
+    .m-fill { height: 100%; background: linear-gradient(90deg, var(--emerald), var(--gold)); border-radius: 999px; }
+
+    .voices-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-top: 28px; }
+    .voice-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 20px; display: flex; flex-direction: column; justify-content: space-between; gap: 14px; }
+    .voice-card.playing { border-color: var(--gold); }
+    .voice-ctrl { display: flex; align-items: center; gap: 12px; }
+    .play-btn { width: 40px; height: 40px; border-radius: 50%; border: none; background: var(--emerald); color: #071410; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+    .voice-card.playing .play-btn { background: var(--gold); }
+    .pbar { flex: 1; height: 6px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
+    .pbar-fill { height: 100%; width: 0%; background: var(--gold); }
+    .dl-btn { border: 1px solid var(--border); border-radius: 8px; padding: 6px 10px; text-decoration: none; color: var(--muted); font-size: 0.78rem; }
+
+    .awards-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 26px; }
+    .award-card { background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--emerald); border-radius: 14px; padding: 20px; }
+    .award-card.gold { border-left-color: var(--gold); }
+    .quotes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 24px; }
+    .q-card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; }
+
+    footer { padding: 40px 0; text-align: center; color: var(--muted); font-size: 0.85rem; }
+    @media (max-width: 900px) {
+      .hero-grid, .chart-grid, .threads-layout, .media-grid, .voices-grid, .awards-grid, .quotes-grid { grid-template-columns: 1fr; }
+      .kpi-grid, .lex-grid { grid-template-columns: repeat(2, 1fr); }
+      .member-row { grid-template-columns: 28px 135px 1fr 70px; font-size: 0.86rem; }
+      nav { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap nav-inner">
+      <a href="#top" class="brand serif">Могучая кучка <span>· 2023</span></a>
+      <nav>
+        <a href="#pulse">Пульс</a>
+        <a href="#threads">Дни года</a>
+        <a href="#media">Медиа</a>
+        <a href="#members">Участники</a>
+        <a href="#voices">Голосовые</a>
+        <a href="#awards">Номинации</a>
+        <a href="#quotes">Цитаты</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section id="top">
+      <div class="wrap">
+        <div class="eyebrow">Emerald Forest Edition · 1 января 2023 — 31 декабря 2023</div>
+        <div class="hero-grid">
+          <div>
+            <h1 class="serif">Могучая кучка:<br /><em>Итоги 2023</em></h1>
+            <p class="lead">
+              <strong>364 активных дня из 365!</strong> Целых <strong>21 284 сообщения</strong>, почти
+              <strong>4 000 фотографий</strong>, Суперкон, окрошка с манго, ночные дискуссии в 22:00,
+              более тысячи стикеров и <strong>294 расшифрованных голосовых</strong>.
+            </p>
+          </div>
+          <aside class="panel">
+            <div class="eyebrow" style="margin-bottom:10px;color:var(--gold);">Лидеры эфира 2023</div>
+            <div class="podium-item"><div><span class="mono" style="color:var(--gold);margin-right:10px;">01</span><strong class="serif">Алексей Бурёхин</strong></div><span class="mono" style="color:var(--gold);">3 282</span></div>
+            <div class="podium-item"><div><span class="mono" style="color:var(--emerald);margin-right:10px;">02</span><strong class="serif">Евгения Семенцова</strong></div><span class="mono">2 443</span></div>
+            <div class="podium-item"><div><span class="mono" style="color:var(--emerald);margin-right:10px;">03</span><strong class="serif">Кирилл Данилкин</strong></div><span class="mono">2 437</span></div>
+            <p style="font-size:0.8rem;color:var(--muted);margin-top:12px;">
+              И буквально в 13 сообщениях следом — <strong style="color:var(--text);">Михаил Журавлёв (2 424)</strong>!
+              А №1 по словам — <strong style="color:var(--gold);">Кирилл (10 799)</strong>.
+            </p>
+          </aside>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-card"><div class="kpi-lbl">Сообщений за год</div><div class="kpi-val serif gold">21 284</div><div class="kpi-sub">~58,5 в сутки!</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Активных дней</div><div class="kpi-val serif emerald">364</div><div class="kpi-sub">Всего 1 тихий день за весь год!</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Фото и видео</div><div class="kpi-val serif">4 504</div><div class="kpi-sub">3 961 фото · 543 видео/кружочка</div></div>
+          <div class="kpi-card"><div class="kpi-lbl">Голосовых (MP3)</div><div class="kpi-val serif emerald">294</div><div class="kpi-sub">80,9 мин эфира · 97 треков</div></div>
+        </div>
+
+        <div class="lex-grid">
+          <div class="lex-card"><div class="kpi-val serif gold" style="font-size:1.95rem;">61</div><div class="kpi-lbl">Призывов @all</div><div class="kpi-sub">+69% к 2022 году (36 → 61)</div></div>
+          <div class="lex-card"><div class="kpi-val serif" style="font-size:1.95rem;">716</div><div class="kpi-lbl">Сообщений 18+</div><div class="kpi-sub">−35% к 2022 (1 107 → 716)</div></div>
+          <div class="lex-card"><div class="kpi-val serif emerald" style="font-size:1.95rem;">386</div><div class="kpi-lbl">Приступов смеха</div><div class="kpi-sub">+62% к 2022 (238 → 386)</div></div>
+          <div class="lex-card"><div class="kpi-val serif" style="font-size:1.95rem;">105</div><div class="kpi-lbl">Бары и пиво</div><div class="kpi-sub">Карта у БКЗ, Харатс и пятницы</div></div>
+          <div class="lex-card"><div class="kpi-val serif gold" style="font-size:1.95rem;">1 302</div><div class="kpi-lbl">Ночных реплик</div><div class="kpi-sub">С 00:00 до 04:59</div></div>
+        </div>
+
+        <div class="panel" style="margin-top:24px;">
+          <div class="eyebrow" style="color:var(--gold);margin-bottom:10px;">Эволюция: 2023 в сравнении с 2022</div>
+          <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:14px;font-size:0.86rem;">
+            <div><strong style="color:var(--emerald);">−77,6% ГС</strong><div class="kpi-sub">1 313 → 294 (Настя: 757 → 52!)</div></div>
+            <div><strong style="color:var(--gold);">+35,4% фото</strong><div class="kpi-sub">2 925 → 3 961 фотография</div></div>
+            <div><strong style="color:var(--emerald);">364 из 365 дней</strong><div class="kpi-sub">В 2022 было 175 дней (с 8 июля)</div></div>
+            <div><strong style="color:var(--gold);">№73091 снова №1</strong><div class="kpi-sub">47× в 2022 → 40× в 2023 (Кирилл)</div></div>
+          </div>
+          <p style="font-size:0.82rem;color:var(--muted);margin-top:12px;">
+            <strong style="color:var(--text);">Эволюция названий чата в 2023:</strong> «Овощная база» (25 мая) → «Овощебаза и вишенки 🍆» → «Свидетели пива: секта, в которой учат бухать» (10 июн) → «Не помещаются на кухне» (18 июн) → «Теперь помещаются везде» (19 ноя) → «Русские вперед!» (25 дек).
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <section id="pulse">
+      <div class="wrap">
+        <div class="eyebrow">Раздел I · Графики года</div>
+        <h2 class="serif">Пульс 2023 года</h2>
+        <div class="chart-grid">
+          <div class="panel">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="kpi-lbl">Активность по месяцам</span>
+              <span class="mono" style="font-size:0.78rem;color:var(--gold);">Пик: Фев (2 831)</span>
+            </div>
+            <div id="monthChart" class="bars-12"></div>
+          </div>
+          <div class="panel" style="display:flex;flex-direction:column;justify-content:space-between;">
+            <div>
+              <div id="mMeta" class="eyebrow" style="color:var(--gold);"></div>
+              <h3 id="mTitle" class="serif" style="font-size:1.55rem;margin-top:10px;"></h3>
+              <p id="mDesc" style="color:var(--muted);font-size:0.92rem;margin-top:10px;"></p>
+            </div>
+            <div style="border-top:1px solid var(--border);padding-top:12px;margin-top:16px;display:flex;justify-content:space-between;font-size:0.82rem;color:var(--muted);">
+              <span>Доля от года</span><span id="mShare" class="mono" style="color:var(--gold);font-weight:700;"></span>
+            </div>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:22px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+            <span class="kpi-lbl">Суточный ритм (00:00 — 23:00, Красноярск)</span>
+            <span class="mono" style="font-size:0.78rem;color:var(--gold);">Пик: 22:00 (1 622) · Тихо: 04:00 (91)</span>
+          </div>
+          <div id="hourChart" class="bars-24"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="threads">
+      <div class="wrap">
+        <div class="eyebrow">Раздел II · Пиковые дни</div>
+        <h2 class="serif">Топ-8 самых горячих дней 2023</h2>
+        <div class="threads-layout">
+          <div id="threadButtons"></div>
+          <div id="threadDetail" class="panel"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="media">
+      <div class="wrap">
+        <div class="eyebrow">Раздел III · Медиа, стикеры и эмодзи</div>
+        <h2 class="serif">Абсолютный рекорд фотографий и стикеров</h2>
+        <div class="media-grid">
+          <div class="panel">
+            <div class="kpi-lbl">Голосовые и музыка</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+              <div><div class="kpi-val serif emerald">294</div><div class="kpi-sub">Голосовых (80,9 мин)</div></div>
+              <div><div class="kpi-val serif gold">97</div><div class="kpi-sub">Треков · 29 кружочков</div></div>
+            </div>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:12px;">Лидеры ГС: <strong>Кирилл (69)</strong>, Лёша (58), Анастасия Петрова (52), Лиза (36, 16,9 мин!).</p>
+          </div>
+          <div class="panel">
+            <div class="kpi-lbl">Стикеры и репосты</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px;">
+              <div><div class="kpi-val serif gold">1 133</div><div class="kpi-sub">Стикеров</div></div>
+              <div><div class="kpi-val serif emerald">1 202</div><div class="kpi-sub">Репостов со стены</div></div>
+            </div>
+            <p style="font-size:0.84rem;color:var(--muted);margin-top:12px;">Топ: Кирилл (259), Женя (163), Миша Журавлёв (137), Карпов (125), Una (104).</p>
+          </div>
+          <div class="panel">
+            <div class="kpi-lbl">Топ-10 эмодзи года</div>
+            <div class="emoji-grid">
+              <div class="emoji-cell"><div>😂</div><div class="mono" style="font-size:0.72rem;color:var(--gold);">65</div></div>
+              <div class="emoji-cell"><div>🤡</div><div class="mono" style="font-size:0.72rem;">64</div></div>
+              <div class="emoji-cell"><div>🗿</div><div class="mono" style="font-size:0.72rem;">50</div></div>
+              <div class="emoji-cell"><div>😆</div><div class="mono" style="font-size:0.72rem;">46</div></div>
+              <div class="emoji-cell"><div>🤣</div><div class="mono" style="font-size:0.72rem;">46</div></div>
+              <div class="emoji-cell"><div>👍</div><div class="mono" style="font-size:0.72rem;">41</div></div>
+              <div class="emoji-cell"><div>😅</div><div class="mono" style="font-size:0.72rem;">29</div></div>
+              <div class="emoji-cell"><div>😭</div><div class="mono" style="font-size:0.72rem;">29</div></div>
+              <div class="emoji-cell"><div>😎</div><div class="mono" style="font-size:0.72rem;">19</div></div>
+              <div class="emoji-cell"><div>🚬</div><div class="mono" style="font-size:0.72rem;">18</div></div>
+            </div>
+            <div style="font-size:0.78rem;color:var(--muted);margin-top:10px;">Опросы: <strong>25</strong> · Файлы: <strong>55</strong> · Ответы: <strong>3 398</strong></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="members">
+      <div class="wrap">
+        <div class="eyebrow">Раздел IV · Герои эфира</div>
+        <h2 class="serif">Топ-14 участников 2023 года</h2>
+        <div class="tabs">
+          <button class="pill active" data-metric="m">Сообщения</button>
+          <button class="pill" data-metric="w">Слова</button>
+          <button class="pill" data-metric="v">Голосовые</button>
+          <button class="pill" data-metric="ph">Фото</button>
+          <button class="pill" data-metric="stk">Стикеры</button>
+        </div>
+        <div id="memberList" class="member-list"></div>
+      </div>
+    </section>
+
+    <section id="voices">
+      <div class="wrap">
+        <div class="eyebrow">Раздел V · Аудиоархив 2023</div>
+        <h2 class="serif">8 лучших голосовых года</h2>
+        <p class="lead">Отобраны из 294 расшифрованных голосовых сообщений за 2023 год и сохранены локально в MP3.</p>
+        <audio id="audioPlayer" preload="none"></audio>
+        <div id="voicesGrid" class="voices-grid"></div>
+      </div>
+    </section>
+
+    <section id="awards">
+      <div class="wrap">
+        <div class="eyebrow">Раздел VI · Премия кучки 2023</div>
+        <h2 class="serif">Главные титулы года</h2>
+        <div class="awards-grid">
+          <div class="award-card gold"><div class="kpi-lbl">Главный герой и медиа-король</div><div class="serif" style="font-size:1.35rem;font-weight:700;color:var(--gold);margin-top:6px;">Алексей Бурёхин</div><p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">3 282 сообщения, 782 фото, 184 видео, 58 голосовых и №1 по реакциям (97).</p></div>
+          <div class="award-card"><div class="kpi-lbl">Словарь и стикер-босс</div><div class="serif" style="font-size:1.35rem;font-weight:700;color:var(--emerald);margin-top:6px;">Кирилл Данилкин</div><p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">2 437 сообщений, 10 799 слов (№1!), 259 стикеров и 69 голосовых.</p></div>
+          <div class="award-card"><div class="kpi-lbl">Серебро года</div><div class="serif" style="font-size:1.35rem;font-weight:700;color:var(--emerald);margin-top:6px;">Евгения Семенцова</div><p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">2 443 сообщения, 629 фото и 163 стикера — опора и душа беседы.</p></div>
+          <div class="award-card gold"><div class="kpi-lbl">Легенда 2023</div><div class="serif" style="font-size:1.35rem;font-weight:700;color:var(--gold);margin-top:6px;">Михаил Журавлёв</div><p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">2 424 сообщения, 8 573 слова и 137 стикеров — 4-е место в плотнейшем фотофинише!</p></div>
+          <div class="award-card"><div class="kpi-lbl">Королева подкастов</div><div class="serif" style="font-size:1.35rem;font-weight:700;color:var(--emerald);margin-top:6px;">Елизавета Антропова</div><p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">2 294 сообщения, 8 883 слова (№2 по словам!) и 16,9 минут голосовых (№1 по длине!).</p></div>
+          <div class="award-card gold"><div class="kpi-lbl">Кулинарный критик года</div><div class="serif" style="font-size:1.35rem;font-weight:700;color:var(--gold);margin-top:6px;">Екатерина Орлова</div><p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">823 сообщения и бессмертное исследование совместимости окрошки и манго.</p></div>
+          <div class="award-card"><div class="kpi-lbl">Снайпер камеры</div><div class="serif" style="font-size:1.35rem;font-weight:700;color:var(--emerald);margin-top:6px;">Данил Харламов</div><p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">767 сообщений, из которых 547 — фотографии!</p></div>
+          <div class="award-card gold"><div class="kpi-lbl">Постоянство года</div><div class="serif" style="font-size:1.35rem;font-weight:700;color:var(--gold);margin-top:6px;">Анастасия Петрова</div><p style="font-size:0.88rem;color:var(--muted);margin-top:6px;">1 409 сообщений и 52 голосовых на 16,4 минуты.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="quotes">
+      <div class="wrap">
+        <div class="eyebrow">Раздел VII · Золотой фонд</div>
+        <h2 class="serif">Лучшие цитаты 2023 года</h2>
+        <div class="quotes-grid">
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Кстати, окрошка с мангой хуево сочетается. После манго окрошка ебанутая какая-то... До манго всё было заебись.»</p><div class="kpi-sub">Екатерина Орлова · 12 авг 2023 (ГС)</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Сегодня хотел пошутить, мол, всё, смерть, Кирилла убил, но ты сломал мой мем. Зачем ты выжил?»</p><div class="kpi-sub">Алексей Бурёхин · 17 июл 2023 (ГС)</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Дала ему этот стакан. Он смотрит на меня, как на дуру.»</p><div class="kpi-sub">Елизавета Антропова · 13 янв 2023 (ГС)</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Когда ты хотел работать с животными, 90% твоей работы это ебаные люди!»</p><div class="kpi-sub">Дарья Мохаммад · 22 дек 2023 (ГС)</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Какому богу молиться, если Сони Вегас завис?»</p><div class="kpi-sub">Евгения Семенцова · 20 мар 2023</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Давайте уничтожать претензию в зародыше»</p><div class="kpi-sub">Алексей Бурёхин · 20 мар 2023</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Это было не то, что подразумевалось под моей фразой.»</p><div class="kpi-sub">Алексей Бурёхин · 31 дек 2023 (ГС)</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«А потом какой-нибудь демон его остановит, и он такой будет кричать: Ты не пройдёшь!»</p><div class="kpi-sub">Кирилл Данилкин · 30 мар 2023 (ГС)</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Я смехушарик уже давно, не признали?»</p><div class="kpi-sub">Кирилл Данилкин · 17 мар 2023 (после 2-го самокика!)</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«игровой куколд»</p><div class="kpi-sub">Михаил Журавлёв · 14 июл 2023</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Началась арка поиска арендыы»</p><div class="kpi-sub">Михаил Журавлёв · 21 авг 2023</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Роев ручей показать, бобруху»</p><div class="kpi-sub">Екатерина Орлова · 21 авг 2023</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Я бухаю ацтань»</p><div class="kpi-sub">Дарья Мохаммад · 20 мая 2023</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«хорошо быть старой»</p><div class="kpi-sub">Евгения Семенцова · 13 янв 2023</div></div>
+          <div class="q-card"><p class="serif" style="font-style:italic;">«Енотиков никто не оценил..»</p><div class="kpi-sub">Дарья Мохаммад · 25 фев 2023</div></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">Могучая кучка · Итоги 2023 года · Emerald Forest Edition · 21 284 сообщения</div>
+  </footer>
+
+  <script>
+    const TOTAL = 21284;
+    const MONTHS = [
+      { lbl: 'Янв', full: 'Январь 2023', n: 1889, t: 'Мощный старт', d: '1 889 сообщений, истории про котов и бодрый январский ритм.' },
+      { lbl: 'Фев', full: 'Февраль 2023', n: 2831, t: 'Пик года!', d: '2 831 сообщение — самый жаркий месяц 2023-го! 25 февраля — 337 сообщений.' },
+      { lbl: 'Мар', full: 'Март 2023', n: 2365, t: 'Sony Vegas и мир', d: '20 марта (242 сообщ.): зависший монтаж, «приданое» и манифест Лёши.' },
+      { lbl: 'Апр', full: 'Апрель 2023', n: 977, t: 'Весенняя передышка', d: 'Единственный месяц ниже тысячи — кроме октября.' },
+      { lbl: 'Май', full: 'Май 2023', n: 2297, t: 'Суперкон и майские', d: '7 мая (225) — сборы на Суперкон, 13 мая (228) и 20 мая (207).' },
+      { lbl: 'Июн', full: 'Июнь 2023', n: 1999, t: 'Почти две тысячи', d: '1 999 сообщений и замечательная летняя погодка.' },
+      { lbl: 'Июл', full: 'Июль 2023', n: 2433, t: 'Жаркий июль', d: '14 июля (274 сообщ., #2 день года!) и сломанный мем про аватарку Кирилла.' },
+      { lbl: 'Авг', full: 'Август 2023', n: 1699, t: 'Окрошка с манго', d: '21 августа (210 сообщ.) и великий кулинарный эксперимент Кати.' },
+      { lbl: 'Сен', full: 'Сентябрь 2023', n: 1104, t: 'Осенний переход', d: 'Плавный переход к более спокойной осени.' },
+      { lbl: 'Окт', full: 'Октябрь 2023', n: 728, t: 'Самый тихий месяц', d: '728 сообщений — передышка перед зимним разгоном.' },
+      { lbl: 'Ноя', full: 'Ноябрь 2023', n: 1215, t: 'Возвращение темпа', d: 'Сборы в бары и возвращение активности.' },
+      { lbl: 'Дек', full: 'Декабрь 2023', n: 1747, t: 'Громкий финал', d: '1 747 сообщений, крик души Дарьи про работу с людьми и новогодняя ночь.' },
+    ];
+    const HOURS = [666,324,108,113,91,107,142,226,382,650,972,968,1579,1309,1251,1346,1136,1475,1575,1571,1353,1514,1622,804];
+    const THREADS = [
+      { d: '25 фев 2023', c: 337, t: 'Самый активный день года', l: [['Михаил Журавлёв', 'Чилл😎'], ['Дарья Мохаммад', 'Енотиков никто не оценил..'], ['Кирилл Данилкин', 'Опрос: Тот самый грин в 17:00']] },
+      { d: '14 июл 2023', c: 274, t: '«Игровой куколд» и лето', l: [['Una Nückel', 'У меня чувство долга висеть будет'], ['Аня Ермузевич', 'До 8 аменда'], ['Михаил Журавлёв', 'игровой куколд']] },
+      { d: '20 мар 2023', c: 242, t: 'Sony Vegas и манифест Лёши', l: [['Елизавета Антропова', 'Когда бабушка вытащила твоё приданое'], ['Евгения Семенцова', 'какому богу молиться, если сони вегас завис?'], ['Алексей Бурёхин', 'Давайте уничтожать претензию в зародыше']] },
+      { d: '13 май 2023', c: 228, t: 'Субботние ночные сборы', l: [['Кирилл Данилкин', 'Скажи куда, во сколько'], ['Дарья Мохаммад', 'да куда хочешь и когда хочешь ахахха'], ['Кирилл Данилкин', 'Опрос: Пийдешь на спонтанную сходочку?']] },
+      { d: '7 май 2023', c: 225, t: 'Суперкон и Данил Каташёв', l: [['Михаил Журавлёв', 'А вы во сколько сегодня хотите пойти на суперкон?'], ['Кирилл Данилкин', 'Пригласил Данила Каташёва (13:11)'], ['Михаил Журавлёв', 'И 2 перса из лиги']] },
+      { d: '17 мар 2023', c: 210, t: 'Второй самокик Кирилла и «смехушарик»', l: [['Екатерина Орлова', 'Да, давайте опросик'], ['Кирилл Данилкин', 'Самокик на 1 минуту (16:48 → 16:49)'], ['Кирилл Данилкин', 'Я смехушарик уже давно, не признали?']] },
+      { d: '21 авг 2023', c: 210, t: 'Арка аренды и бобруха', l: [['Михаил Журавлёв', 'Началась арка поиска арендыы'], ['Алексей Бурёхин', 'Евгения дирижирует'], ['Екатерина Орлова', 'Роев ручей показать, бобруху']] },
+      { d: '20 май 2023', c: 207, t: 'Суббота на Опере и Татке', l: [['Дарья Мохаммад', 'Я бухаю ацтань'], ['Кирилл Данилкин', '30 минут и уже на опере'], ['Михаил Микусевич', 'скоро поеду на татку']] },
+    ];
+    const MEMBERS = [
+      { n: 'Алексей Бурёхин', m: 3282, w: 7746, v: 58, ph: 782, stk: 73 },
+      { n: 'Евгения Семенцова', m: 2443, w: 7247, v: 16, ph: 629, stk: 163 },
+      { n: 'Кирилл Данилкин', m: 2437, w: 10799, v: 69, ph: 180, stk: 259 },
+      { n: 'Михаил Журавлёв', m: 2424, w: 8573, v: 7, ph: 242, stk: 137 },
+      { n: 'Елизавета Антропова', m: 2294, w: 8883, v: 36, ph: 549, stk: 40 },
+      { n: 'Анастасия Петрова', m: 1409, w: 5476, v: 52, ph: 259, stk: 24 },
+      { n: 'Аня Ермузевич', m: 1211, w: 7132, v: 2, ph: 223, stk: 12 },
+      { n: 'Дарья Мохаммад', m: 1086, w: 4358, v: 19, ph: 101, stk: 84 },
+      { n: 'Евгений Карпов', m: 1032, w: 2984, v: 7, ph: 20, stk: 125 },
+      { n: 'Екатерина Орлова', m: 823, w: 3246, v: 14, ph: 121, stk: 19 },
+      { n: 'Una Nückel', m: 820, w: 2688, v: 3, ph: 83, stk: 104 },
+      { n: 'Данил Харламов', m: 767, w: 1499, v: 1, ph: 547, stk: 24 },
+      { n: 'Ксения Черкасова', m: 359, w: 474, v: 0, ph: 168, stk: 10 },
+      { n: 'Михаил Микусевич', m: 342, w: 2053, v: 7, ph: 16, stk: 1 },
+    ];
+    const VOICES = [
+      { id: 'v23_01_okroshka', author: 'Екатерина Орлова', date: '12.08.2023', dur: 9, ctx: 'Кулинарное открытие года', text: 'Кстати, окрошка с мангой хуево сочетается. После манга окрошка ебанутая какая-то, стрёмная на вкус. До манга всё было заебись.', src: './assets/voices/v23_01_okroshka.mp3' },
+      { id: 'v23_02_cat_water', author: 'Елизавета Антропова', date: '13.01.2023', dur: 19, ctx: 'Домашняя драма в прямом эфире', text: 'Сижу, короче, на кровати, пью водичку. Подходит кот начинает орать и смотреть на мой стакан... Дала ему этот стакан. Он смотрит на меня, как на дуру.', src: './assets/voices/v23_02_cat_water.mp3' },
+      { id: 'v23_03_demon', author: 'Кирилл Данилкин', date: '30.03.2023', dur: 12, ctx: 'Мистика и юмор 2023', text: 'А потом какой-нибудь демон его остановит, и он такой будет кричать Ты не пройдешь, и как упадет вниз.', src: './assets/voices/v23_03_demon.mp3' },
+      { id: 'v23_04_avatar', author: 'Алексей Бурёхин', date: '17.07.2023', dur: 14, ctx: 'Проблемы со сменой аватарок', text: 'Вот ты аватарку сменил, я двоих сообщений не замечал. Сегодня хотел пошутить, мол, всё, смерть, Кирилла убил, но ты сломал мой мем. Зачем ты выжил?', src: './assets/voices/v23_04_avatar.mp3' },
+      { id: 'v23_05_hate_people', author: 'Дарья Мохаммад', date: '22.12.2023', dur: 13, ctx: 'Вечный крик души 2023', text: 'Ебаные, блять, люди, как я, нахуй, ненавижу людей, когда ты хотел работать с животными, 90% твоей работы это ебаные люди!', src: './assets/voices/v23_05_hate_people.mp3' },
+      { id: 'v23_06_not_meant', author: 'Алексей Бурёхин', date: '31.12.2023', dur: 5, ctx: 'Коротко о контексте в чате', text: 'Это было не то, что подразумевалось под моей фразой.', src: './assets/voices/v23_06_not_meant.mp3' },
+      { id: 'v23_07_calm', author: 'Дарья Мохаммад', date: '13.01.2023', dur: 13, ctx: 'Житейский совет года', text: 'Я спросила, пробовали ли вы успокоительные? А почему не кастрировали? Может вы еще подумаете?', src: './assets/voices/v23_07_calm.mp3' },
+      { id: 'v23_08_weather', author: 'Кирилл Данилкин', date: '09.06.2023', dur: 7, ctx: 'Самое спокойное ГС года', text: 'На улице погодка замечательная вот.', src: './assets/voices/v23_08_weather.mp3' },
+    ];
+
+    let am = 1;
+    const maxM = Math.max(...MONTHS.map(x => x.n));
+    function renderM() {
+      document.getElementById('monthChart').innerHTML = MONTHS.map((x, i) => `
+        <button class="bar-btn ${i===am?'active':''}" data-i="${i}">
+          <span class="bar-num mono">${x.n}</span>
+          <div class="bar-fill" style="height:${Math.max(10, Math.round((x.n/maxM)*185))}px"></div>
+          <span class="bar-lbl">${x.lbl}</span>
+        </button>`).join('');
+      const s = MONTHS[am];
+      document.getElementById('mMeta').textContent = `${s.full} · ${s.n.toLocaleString('ru-RU')} сообщ.`;
+      document.getElementById('mTitle').textContent = s.t;
+      document.getElementById('mDesc').textContent = s.d;
+      document.getElementById('mShare').textContent = `${((s.n/TOTAL)*100).toFixed(1)}%`;
+      document.querySelectorAll('.bar-btn').forEach(b => b.onclick = () => { am = Number(b.dataset.i); renderM(); });
+    }
+    renderM();
+
+    const maxH = Math.max(...HOURS);
+    document.getElementById('hourChart').innerHTML = HOURS.map((v, h) => `<div class="h-bar ${h===22?'peak':''}" style="height:${Math.max(8, Math.round((v/maxH)*100))}%" title="${String(h).padStart(2,'0')}:00 — ${v}"></div>`).join('');
+
+    let at = 0;
+    function renderT() {
+      document.getElementById('threadButtons').innerHTML = THREADS.map((x, i) => `
+        <button class="thread-btn ${i===at?'active':''}" data-i="${i}">
+          <div style="display:flex;justify-content:space-between;font-size:0.78rem;color:var(--muted);"><span>${x.d}</span><span class="mono" style="color:var(--gold);">${x.c}</span></div>
+          <div class="serif" style="font-weight:700;margin-top:3px;">${x.t}</div>
+        </button>`).join('');
+      const cur = THREADS[at];
+      document.getElementById('threadDetail').innerHTML = `<div class="eyebrow" style="color:var(--gold);">${cur.d} · ${cur.c} сообщений</div><h3 class="serif" style="font-size:1.6rem;margin-top:8px;">${cur.t}</h3>${cur.l.map(([a,t]) => `<div class="excerpt"><strong style="color:var(--emerald);">${a}:</strong> ${t}</div>`).join('')}`;
+      document.querySelectorAll('.thread-btn').forEach(b => b.onclick = () => { at = Number(b.dataset.i); renderT(); });
+    }
+    renderT();
+
+    let met = 'm';
+    function renderMem() {
+      const sorted = [...MEMBERS].sort((a,b) => b[met]-a[met]);
+      const mv = Math.max(1, sorted[0][met]);
+      document.getElementById('memberList').innerHTML = sorted.map((x,i) => `
+        <div class="member-row">
+          <span class="mono" style="color:var(--gold);font-size:0.82rem;">${String(i+1).padStart(2,'0')}</span>
+          <strong style="font-size:0.93rem;">${x.n}</strong>
+          <div class="m-track"><div class="m-fill" style="width:${Math.round((x[met]/mv)*100)}%"></div></div>
+          <span class="mono" style="text-align:right;font-size:0.86rem;">${x[met].toLocaleString('ru-RU')}</span>
+        </div>`).join('');
+    }
+    document.querySelectorAll('.pill[data-metric]').forEach(b => b.onclick = () => {
+      document.querySelectorAll('.pill[data-metric]').forEach(x => x.classList.remove('active'));
+      b.classList.add('active'); met = b.dataset.metric; renderMem();
+    });
+    renderMem();
+
+    const audio = document.getElementById('audioPlayer');
+    let curV = null;
+    function renderV() {
+      document.getElementById('voicesGrid').innerHTML = VOICES.map(v => `
+        <article class="voice-card ${curV===v.id && !audio.paused ? 'playing' : ''}">
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;">
+              <strong class="serif" style="font-size:1.12rem;">${v.author}</strong>
+              <span class="mono" style="font-size:0.75rem;color:var(--muted);">${v.date} · 0:${String(v.dur).padStart(2,'0')}</span>
+            </div>
+            <div style="font-size:0.72rem;text-transform:uppercase;letter-spacing:0.1em;color:var(--emerald);margin-top:4px;">${v.ctx}</div>
+            <p class="serif" style="font-style:italic;margin-top:8px;">«${v.text}»</p>
+          </div>
+          <div class="voice-ctrl">
+            <button class="play-btn" data-id="${v.id}">${curV===v.id && !audio.paused ? '❚❚' : '▶'}</button>
+            <div class="pbar"><div class="pbar-fill" id="pb-${v.id}"></div></div>
+            <a class="dl-btn" href="${v.src}" download="${v.id}.mp3">MP3</a>
+          </div>
+        </article>`).join('');
+      document.querySelectorAll('.play-btn').forEach(b => b.onclick = async () => {
+        const v = VOICES.find(x => x.id === b.dataset.id);
+        if (curV === v.id) { if (audio.paused) await audio.play(); else audio.pause(); }
+        else { audio.src = v.src; curV = v.id; await audio.play(); }
+        renderV();
+      });
+    }
+    audio.ontimeupdate = () => { if (curV && audio.duration) { const el = document.getElementById(`pb-${curV}`); if (el) el.style.width = `${Math.round((audio.currentTime/audio.duration)*100)}%`; } };
+    audio.onended = renderV;
+    renderV();
+  </script>
+</body>
+</html>
