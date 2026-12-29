@@ -1,0 +1,715 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>С Новым 2027 годом, Данил // EGGMAN OS</title>
+  <style>
+    :root {
+      --bg: #070912;
+      --panel: rgba(13, 18, 34, 0.84);
+      --border: rgba(0, 229, 255, 0.28);
+      --red: #ff3158;
+      --cyan: #00e5ff;
+      --gold: #ffd000;
+      --green: #38f29c;
+      --text: #eef4ff;
+      --muted: #8ea0bf;
+      --radius: 22px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 15% 15%, rgba(255, 49, 88, 0.16), transparent 40%),
+        radial-gradient(circle at 85% 82%, rgba(0, 229, 255, 0.14), transparent 45%),
+        var(--bg);
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 26px 14px 38px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Subtle retro grid floor */
+    .grid-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        linear-gradient(rgba(0, 229, 255, 0.045) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 229, 255, 0.045) 1px, transparent 1px);
+      background-size: 38px 38px;
+      mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 90%);
+      -webkit-mask-image: radial-gradient(circle at 50% 45%, black 35%, transparent 90%);
+    }
+
+    /* Screen neon flash on unlock */
+    .flash {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle, rgba(255, 208, 0, 0.45), rgba(0, 229, 255, 0.2), transparent 70%);
+      pointer-events: none;
+      z-index: 5;
+      opacity: 0;
+    }
+
+    .flash.boom {
+      animation: flashPulse 0.75s ease-out;
+    }
+
+    @keyframes flashPulse {
+      0% { opacity: 0.95; }
+      100% { opacity: 0; }
+    }
+
+    #fx-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px 22px 26px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.62),
+        0 0 38px rgba(0, 229, 255, 0.1),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      transition: border-color 0.6s ease, box-shadow 0.6s ease;
+    }
+
+    body.unlocked .panel {
+      border-color: rgba(255, 208, 0, 0.5);
+      box-shadow:
+        0 26px 70px rgba(0, 0, 0, 0.62),
+        0 0 48px rgba(255, 208, 0, 0.16),
+        inset 0 1px 0 rgba(255, 232, 128, 0.2);
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      letter-spacing: 0.08em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .lights {
+      display: flex;
+      gap: 6px;
+    }
+
+    .light-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #2b344d;
+    }
+
+    .light-dot.r { background: var(--red); box-shadow: 0 0 8px var(--red); }
+    .light-dot.y { background: var(--gold); box-shadow: 0 0 8px var(--gold); }
+    .light-dot.g { background: var(--green); box-shadow: 0 0 8px var(--green); }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+
+    .emblem {
+      width: 56px;
+      height: 56px;
+      flex-shrink: 0;
+      border-radius: 14px;
+      background: linear-gradient(145deg, rgba(255, 49, 88, 0.22), rgba(255, 208, 0, 0.14));
+      border: 1px solid rgba(255, 49, 88, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.5s ease, background 0.5s ease;
+    }
+
+    body.unlocked .emblem {
+      background: linear-gradient(145deg, rgba(255, 208, 0, 0.26), rgba(0, 229, 255, 0.18));
+      border-color: rgba(255, 208, 0, 0.6);
+    }
+
+    h1 {
+      font-size: clamp(23px, 6.2vw, 31px);
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+    }
+
+    .sub {
+      font-size: 14px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    /* Diagnostic readout grid */
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 9px;
+      margin-bottom: 18px;
+    }
+
+    .stat {
+      background: rgba(7, 10, 20, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 9px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: 5px;
+    }
+
+    .stat-value {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--red);
+      transition: color 0.4s ease;
+    }
+
+    body.unlocked .stat-value {
+      color: var(--green);
+    }
+
+    /* Progress bar */
+    .console-box {
+      background: rgba(5, 8, 16, 0.8);
+      border: 1px solid rgba(0, 229, 255, 0.18);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 18px;
+    }
+
+    .console-line {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      color: #c8f3ff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .console-pct {
+      color: var(--gold);
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .bar-track {
+      height: 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--red) 0%, var(--gold) 55%, var(--cyan) 100%);
+      box-shadow: 0 0 14px rgba(0, 229, 255, 0.55);
+      transition: width 0.12s linear;
+    }
+
+    /* Main button */
+    .btn-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .action-btn {
+      appearance: none;
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      padding: 15px 18px;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #0b0e18;
+      background: linear-gradient(135deg, #ffd000 0%, #ff8c2b 55%, #ff3158 100%);
+      box-shadow: 0 10px 30px rgba(255, 49, 88, 0.34);
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.25s ease, filter 0.25s ease;
+    }
+
+    .action-btn:hover:not(:disabled) {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+      box-shadow: 0 14px 36px rgba(255, 208, 0, 0.34);
+    }
+
+    .action-btn:active:not(:disabled) {
+      transform: scale(0.97);
+    }
+
+    .action-btn:disabled {
+      opacity: 0.72;
+      cursor: wait;
+    }
+
+    body.unlocked .action-btn {
+      background: rgba(255, 208, 0, 0.14);
+      color: var(--gold);
+      border: 1px solid rgba(255, 208, 0, 0.48);
+      box-shadow: 0 0 22px rgba(255, 208, 0, 0.16);
+      padding: 11px 16px;
+      font-size: 14px;
+    }
+
+    .btn-hint {
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    /* Greeting reveal */
+    .reveal {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease 0.15s;
+    }
+
+    body.unlocked .reveal {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .reveal-inner {
+      overflow: hidden;
+    }
+
+    .divider {
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255, 208, 0, 0.5), rgba(0, 229, 255, 0.5), transparent);
+      margin: 22px 0 18px;
+    }
+
+    .greeting {
+      font-size: 15.6px;
+      line-height: 1.68;
+      color: #edf3ff;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .greeting strong {
+      color: var(--gold);
+      font-weight: 600;
+    }
+
+    .greeting .cyan {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .patch-notes {
+      margin-top: 16px;
+      background: rgba(7, 11, 22, 0.75);
+      border: 1px solid rgba(56, 242, 156, 0.25);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.65;
+      color: #b7ffda;
+    }
+
+    .patch-notes div::before {
+      content: "+ ";
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    @media (max-width: 480px) {
+      .panel {
+        padding: 20px 15px 22px;
+        border-radius: 18px;
+      }
+
+      .stats {
+        grid-template-columns: 1fr;
+        gap: 7px;
+      }
+
+      .stat {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 12px;
+      }
+
+      .stat-label {
+        margin-bottom: 0;
+      }
+
+      .greeting {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="grid-bg" aria-hidden="true"></div>
+  <div class="flash" id="flash" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <section class="panel">
+      <div class="topbar">
+        <div class="lights" aria-hidden="true">
+          <span class="light-dot r"></span>
+          <span class="light-dot y"></span>
+          <span class="light-dot g"></span>
+        </div>
+        <span>EGGMAN CONTROL PANEL // v2027.0</span>
+      </div>
+
+      <div class="header-row">
+        <div class="emblem" aria-hidden="true">
+          <!-- Stylized Eggman mustache + golden ring icon -->
+          <svg width="38" height="38" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="14" fill="none" stroke="#ffd000" stroke-width="3.2"/>
+            <path d="M20 21 C15 16, 8 18, 5 22 C9 23, 12 22, 14 25 C16 22, 18 22, 20 24 C22 22, 24 22, 26 25 C28 22, 31 23, 35 22 C32 18, 25 16, 20 21 Z" fill="#ff3158"/>
+            <circle cx="14.5" cy="14" r="2.6" fill="#00e5ff"/>
+            <circle cx="25.5" cy="14" r="2.6" fill="#00e5ff"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Данил, с Новым 2027!</h1>
+          <p class="sub">Система обнаружила критический переизбыток одного образа</p>
+        </div>
+      </div>
+
+      <div class="stats">
+        <div class="stat">
+          <div class="stat-label">Эггман</div>
+          <div class="stat-value" id="st-eggman">100% ЗАНЯТ</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Новые образы</div>
+          <div class="stat-value" id="st-looks">ЗАБЛОК.</div>
+        </div>
+        <div class="stat">
+          <div class="stat-label">Баги в планах</div>
+          <div class="stat-value" id="st-bugs">НАЙДЕНЫ</div>
+        </div>
+      </div>
+
+      <div class="console-box">
+        <div class="console-line">
+          <span id="console-text">&gt; Ожидание перезагрузки 2027...</span>
+          <span class="console-pct" id="console-pct">0%</span>
+        </div>
+        <div class="bar-track">
+          <div class="bar-fill" id="bar-fill"></div>
+        </div>
+      </div>
+
+      <div class="btn-wrap">
+        <button class="action-btn" id="reboot-btn" type="button">
+          Освободить от одного косплея / Перезагрузить 2027
+        </button>
+        <div class="btn-hint" id="btn-hint">Нажми, чтобы отправить усы в отпуск</div>
+      </div>
+
+      <div class="reveal" aria-live="polite">
+        <div class="reveal-inner">
+          <div class="divider"></div>
+          <div class="greeting">
+            <p>
+              Доступ к 2027 открыт, и главное пожелание года официально применено: пусть ты наконец <strong>не будешь заложником одного косплея</strong>.
+            </p>
+            <p>
+              Доктор Эггман честно отработал смену — пусть в новом году он отдохнёт (ну хотя бы на полставки), уступив место новым крутым образам, свежим проектам и ярким ивентам.
+            </p>
+            <p>
+              Желаю <span class="cyan">море драйва</span>, годных идей, золотых колец в кармане на всё задуманное и ровно <strong>0 багов</strong> в любых коварных планах.
+            </p>
+            <p>
+              С Новым 2027 годом!
+            </p>
+          </div>
+          <div class="patch-notes">
+            <div>Eggman_mode переведён в режим «выходной по запросу»</div>
+            <div>Открыты слоты под новые косплеи и свежие проекты</div>
+            <div>Все планы на 2027 собраны с 0 багов</div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const rebootBtn = document.getElementById('reboot-btn');
+      const consoleText = document.getElementById('console-text');
+      const consolePct = document.getElementById('console-pct');
+      const barFill = document.getElementById('bar-fill');
+      const btnHint = document.getElementById('btn-hint');
+      const flash = document.getElementById('flash');
+
+      const stEggman = document.getElementById('st-eggman');
+      const stLooks = document.getElementById('st-looks');
+      const stBugs = document.getElementById('st-bugs');
+
+      const canvas = document.getElementById('fx-canvas');
+      const ctx = canvas.getContext('2d');
+
+      let width = 0, height = 0, dpr = 1;
+      const snow = [];
+      const rings = [];
+      const sparks = [];
+      let unlocked = false;
+      let running = false;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSnow() {
+        snow.length = 0;
+        const count = Math.min(58, Math.max(26, Math.floor(window.innerWidth / 22)));
+        for (let i = 0; i < count; i++) {
+          snow.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 1.9 + 0.7,
+            vy: Math.random() * 0.65 + 0.25,
+            alpha: Math.random() * 0.35 + 0.14,
+            cyan: Math.random() > 0.65
+          });
+        }
+      }
+
+      function spawnRingsBurst(cx, cy, ringCount = 26, confettiCount = 52) {
+        for (let i = 0; i < ringCount; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 6.5 + 2.4;
+          rings.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.8,
+            radius: Math.random() * 7 + 8,
+            spin: Math.random() * Math.PI,
+            vspin: Math.random() * 0.18 + 0.08,
+            life: 1,
+            decay: Math.random() * 0.009 + 0.007
+          });
+        }
+
+        const colors = ['#ffd000', '#00e5ff', '#ff3158', '#38f29c', '#ffffff'];
+        for (let i = 0; i < confettiCount; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 7.5 + 2;
+          sparks.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.2,
+            size: Math.random() * 5 + 3,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.28,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            life: 1,
+            decay: Math.random() * 0.012 + 0.009
+          });
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Background digital snow
+        for (const s of snow) {
+          s.y += s.vy;
+          if (s.y > height + 8) {
+            s.y = -6;
+            s.x = Math.random() * width;
+          }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.cyan
+            ? `rgba(0, 229, 255, ${s.alpha})`
+            : `rgba(235, 242, 255, ${s.alpha})`;
+          ctx.fill();
+        }
+
+        // Neon confetti
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const p = sparks[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vx *= 0.98;
+          p.vy += 0.14;
+          p.rot += p.vrot;
+          p.life -= p.decay;
+          if (p.life <= 0) { sparks.splice(i, 1); continue; }
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          ctx.globalAlpha = p.life;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(-p.size / 2, -p.size / 4, p.size, p.size / 2);
+          ctx.restore();
+        }
+
+        // Spinning Sonic-style golden rings
+        for (let i = rings.length - 1; i >= 0; i--) {
+          const r = rings[i];
+          r.x += r.vx;
+          r.y += r.vy;
+          r.vx *= 0.985;
+          r.vy += 0.16;
+          r.spin += r.vspin;
+          r.life -= r.decay;
+          if (r.life <= 0) { rings.splice(i, 1); continue; }
+
+          const rx = Math.max(2, Math.abs(Math.cos(r.spin)) * r.radius);
+          ctx.save();
+          ctx.translate(r.x, r.y);
+          ctx.globalAlpha = r.life;
+          ctx.strokeStyle = '#ffd000';
+          ctx.lineWidth = 3.2;
+          ctx.shadowBlur = 12;
+          ctx.shadowColor = '#ffd000';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, rx, r.radius, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.strokeStyle = '#fff6b8';
+          ctx.lineWidth = 1.1;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, Math.max(1.2, rx * 0.78), r.radius * 0.78, 0, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      resize();
+      initSnow();
+      loop();
+      window.addEventListener('resize', resize);
+
+      const logs = [
+        [15, '> Архивируем усы и плащ...'],
+        [38, '> Отправляем Бадников в отпуск...'],
+        [62, '> Разблокируем новые косплеи...'],
+        [84, '> Чиним баги в коварных планах...'],
+        [100, '> Перезагрузка 2027 завершена!']
+      ];
+
+      function triggerUnlock() {
+        if (unlocked) {
+          const rect = rebootBtn.getBoundingClientRect();
+          spawnRingsBurst(rect.left + rect.width / 2, rect.top, 20, 40);
+          return;
+        }
+        if (running) return;
+        running = true;
+        rebootBtn.disabled = true;
+        btnHint.textContent = 'Идёт перезагрузка системы...';
+
+        let pct = 0;
+        const timer = setInterval(() => {
+          pct += 4;
+          if (pct > 100) pct = 100;
+          barFill.style.width = pct + '%';
+          consolePct.textContent = pct + '%';
+
+          for (const [threshold, msg] of logs) {
+            if (pct >= threshold) consoleText.textContent = msg;
+          }
+
+          if (pct >= 100) {
+            clearInterval(timer);
+            running = false;
+            unlocked = true;
+            document.body.classList.add('unlocked');
+            rebootBtn.disabled = false;
+            rebootBtn.textContent = 'Запустить ещё золотых колец!';
+            btnHint.textContent = 'Побочный эффект: много новых идей в 2027';
+
+            stEggman.textContent = 'НА ПОЛСТАВКИ';
+            stLooks.textContent = 'ОТКРЫТЫ';
+            stBugs.textContent = '0 ОШИБОК';
+
+            flash.classList.remove('boom');
+            void flash.offsetWidth;
+            flash.classList.add('boom');
+
+            const rect = rebootBtn.getBoundingClientRect();
+            spawnRingsBurst(rect.left + rect.width / 2, rect.top - 20, 32, 68);
+            setTimeout(() => spawnRingsBurst(width * 0.5, height * 0.28, 18, 36), 360);
+          }
+        }, 55);
+      }
+
+      rebootBtn.addEventListener('click', triggerUnlock);
+    })();
+  </script>
+</body>
+</html>

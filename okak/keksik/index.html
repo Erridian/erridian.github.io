@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>С Новым 2027 годом, Кексик</title>
+  <style>
+    :root {
+      --bg-dark: #140c0a;
+      --bg-warm: #221410;
+      --card-bg: rgba(31, 20, 17, 0.76);
+      --card-border: rgba(255, 208, 166, 0.16);
+      --cream: #fff3e4;
+      --muted: #c9ae9a;
+      --caramel: #f4a261;
+      --berry: #e76f7a;
+      --vanilla: #ffe3b3;
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--cream);
+      background:
+        radial-gradient(circle at 20% 10%, rgba(244, 162, 97, 0.18), transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(231, 111, 122, 0.14), transparent 48%),
+        linear-gradient(160deg, var(--bg-warm) 0%, var(--bg-dark) 100%);
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 40px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 530px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 32px 26px 28px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 26px 65px rgba(0, 0, 0, 0.48),
+        0 0 60px rgba(244, 162, 97, 0.08),
+        inset 0 1px 0 rgba(255, 232, 206, 0.14);
+      text-align: center;
+    }
+
+    .tag {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--vanilla);
+      background: rgba(244, 162, 97, 0.14);
+      border: 1px solid rgba(244, 162, 97, 0.28);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(28px, 7.5vw, 40px);
+      line-height: 1.14;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .lead {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--muted);
+      max-width: 36ch;
+      margin: 0 auto 22px;
+    }
+
+    /* Interactive cupcake gift box */
+    .cupcake-stage {
+      position: relative;
+      width: 200px;
+      height: 190px;
+      margin: 0 auto 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+    }
+
+    .cupcake-glow {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(244, 162, 97, 0.32) 0%, rgba(231, 111, 122, 0.12) 45%, transparent 72%);
+      filter: blur(6px);
+      transition: transform 0.6s ease, opacity 0.6s ease;
+      animation: breathe 3.4s ease-in-out infinite;
+    }
+
+    .opened .cupcake-glow {
+      transform: scale(1.28);
+      opacity: 0.95;
+    }
+
+    @keyframes breathe {
+      0%, 100% { transform: scale(0.94); opacity: 0.7; }
+      50% { transform: scale(1.06); opacity: 1; }
+    }
+
+    .cupcake-svg {
+      position: relative;
+      z-index: 2;
+      width: 176px;
+      height: 176px;
+      overflow: visible;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .cupcake-stage:hover .cupcake-svg {
+      transform: translateY(-4px) scale(1.03);
+    }
+
+    .cupcake-stage:active .cupcake-svg {
+      transform: scale(0.95);
+    }
+
+    .box-lid {
+      transform-origin: 88px 92px;
+      transition: transform 0.8s cubic-bezier(0.22, 1.35, 0.36, 1), opacity 0.6s ease 0.18s;
+    }
+
+    .opened .box-lid {
+      transform: translate(42px, -68px) rotate(28deg) scale(0.86);
+      opacity: 0;
+    }
+
+    .cupcake-body {
+      transform: translateY(12px) scale(0.86);
+      opacity: 0.18;
+      transform-origin: 88px 132px;
+      transition: transform 0.75s cubic-bezier(0.22, 1.4, 0.36, 1) 0.12s, opacity 0.45s ease 0.08s;
+    }
+
+    .opened .cupcake-body {
+      transform: translateY(-4px) scale(1.04);
+      opacity: 1;
+    }
+
+    .candle-flame {
+      transform-origin: 88px 48px;
+      animation: flicker 1.1s ease-in-out infinite alternate;
+    }
+
+    @keyframes flicker {
+      0% { transform: scale(0.92, 0.96) rotate(-3deg); }
+      100% { transform: scale(1.08, 1.06) rotate(3deg); }
+    }
+
+    .open-btn {
+      appearance: none;
+      border: none;
+      background: linear-gradient(135deg, #f4a261 0%, #e76f7a 100%);
+      color: #1f120f;
+      font-family: inherit;
+      font-size: 15.5px;
+      font-weight: 600;
+      padding: 13px 26px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 28px rgba(231, 111, 122, 0.32);
+      transition: transform 0.2s ease, box-shadow 0.25s ease, opacity 0.4s ease;
+    }
+
+    .open-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 32px rgba(231, 111, 122, 0.42);
+    }
+
+    .open-btn:active {
+      transform: scale(0.96);
+    }
+
+    .opened .open-btn {
+      background: rgba(255, 227, 179, 0.12);
+      color: var(--vanilla);
+      border: 1px solid rgba(255, 227, 179, 0.28);
+      box-shadow: none;
+      padding: 9px 18px;
+      font-size: 13.5px;
+      font-weight: 500;
+    }
+
+    /* Greeting reveal */
+    .reveal {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.85s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.7s ease 0.2s;
+    }
+
+    .opened .reveal {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .reveal-inner {
+      overflow: hidden;
+    }
+
+    .divider {
+      height: 1px;
+      width: 64px;
+      margin: 24px auto 20px;
+      background: linear-gradient(90deg, transparent, rgba(244, 162, 97, 0.6), transparent);
+    }
+
+    .message {
+      text-align: left;
+      font-size: 15.8px;
+      line-height: 1.7;
+      color: #f8ece0;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .message strong {
+      color: var(--vanilla);
+      font-weight: 600;
+    }
+
+    /* Mini fortune chips */
+    .fortune-box {
+      margin-top: 22px;
+      padding-top: 18px;
+      border-top: 1px dashed rgba(255, 212, 175, 0.2);
+      text-align: left;
+    }
+
+    .fortune-title {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      appearance: none;
+      border: 1px solid rgba(255, 215, 179, 0.2);
+      background: rgba(255, 255, 255, 0.04);
+      color: var(--cream);
+      font-family: inherit;
+      font-size: 13px;
+      padding: 8px 13px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--caramel);
+      background: rgba(244, 162, 97, 0.14);
+    }
+
+    .chip.active {
+      background: rgba(244, 162, 97, 0.24);
+      border-color: var(--caramel);
+      color: #fff6ea;
+      box-shadow: 0 0 18px rgba(244, 162, 97, 0.22);
+    }
+
+    .fortune-output {
+      min-height: 58px;
+      padding: 13px 15px;
+      border-radius: 16px;
+      background: rgba(18, 11, 9, 0.56);
+      border: 1px solid rgba(255, 215, 179, 0.14);
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: #ffe8cd;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .fortune-output.swap {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 26px 18px 22px;
+        border-radius: 22px;
+      }
+
+      .cupcake-stage {
+        width: 176px;
+        height: 166px;
+      }
+
+      .cupcake-svg {
+        width: 158px;
+        height: 158px;
+      }
+
+      .message {
+        font-size: 15px;
+      }
+
+      .chip {
+        font-size: 12.5px;
+        padding: 7px 11px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <section class="card" id="card">
+      <div class="tag">Уютный 2027</div>
+      <h1>Кексик, с Новым годом!</h1>
+      <p class="lead" id="lead">
+        В этой коробке — немного новогоднего настроения, порция тепла и предсказания на год вперёд.
+      </p>
+
+      <div class="cupcake-stage" id="cupcake-trigger" role="button" tabindex="0" aria-label="Открыть новогодний кекс">
+        <div class="cupcake-glow"></div>
+        <svg class="cupcake-svg" viewBox="0 0 176 176" aria-hidden="true">
+          <!-- Box Base -->
+          <g class="box-base">
+            <rect x="36" y="100" width="104" height="58" rx="10" fill="#5e322a" stroke="rgba(255,220,185,0.28)" stroke-width="1.5"/>
+            <rect x="81" y="100" width="14" height="58" fill="#f4a261" opacity="0.88"/>
+            <ellipse cx="88" cy="100" rx="52" ry="8" fill="#46221c"/>
+          </g>
+
+          <!-- Cupcake revealed inside -->
+          <g class="cupcake-body">
+            <!-- Wrapper -->
+            <path d="M56 106 L64 146 Q88 152 112 146 L120 106 Z" fill="#e76f7a"/>
+            <path d="M68 108 L73 147 M88 108 L88 149 M108 108 L103 147" stroke="rgba(255,245,235,0.35)" stroke-width="2" stroke-linecap="round"/>
+            <!-- Frosting -->
+            <path d="M50 104 C50 86, 62 76, 88 76 C114 76, 126 86, 126 104 C126 112, 114 114, 108 109 C101 115, 92 115, 88 109 C82 115, 73 115, 68 109 C61 114, 50 112, 50 104 Z" fill="#fff2df"/>
+            <path d="M64 81 C64 68, 76 60, 88 60 C102 60, 112 68, 112 81 C112 88, 64 88, 64 81 Z" fill="#ffe7c7"/>
+            <!-- Sprinkles -->
+            <rect x="67" y="92" width="7" height="3" rx="1.5" fill="#e76f7a" transform="rotate(-22 67 92)"/>
+            <rect x="98" y="88" width="7" height="3" rx="1.5" fill="#f4a261" transform="rotate(26 98 88)"/>
+            <rect x="82" y="96" width="7" height="3" rx="1.5" fill="#7bd3c6" transform="rotate(-10 82 96)"/>
+            <rect x="108" y="98" width="6" height="3" rx="1.5" fill="#ffd166" transform="rotate(-35 108 98)"/>
+            <rect x="75" y="72" width="6" height="2.8" rx="1.4" fill="#e76f7a" transform="rotate(18 75 72)"/>
+            <rect x="94" y="73" width="6" height="2.8" rx="1.4" fill="#7bd3c6" transform="rotate(-16 94 73)"/>
+            <!-- Candle -->
+            <rect x="84" y="42" width="8" height="22" rx="3" fill="#ffd166"/>
+            <path d="M84 49 L92 46 M84 56 L92 53" stroke="#e76f7a" stroke-width="2"/>
+            <!-- Flame -->
+            <g class="candle-flame">
+              <path d="M88 26 C94 33, 94 40, 88 43 C82 40, 82 33, 88 26 Z" fill="#ff9f43"/>
+              <path d="M88 32 C91 36, 91 39, 88 41 C85 39, 85 36, 88 32 Z" fill="#fff6cc"/>
+            </g>
+          </g>
+
+          <!-- Box Lid -->
+          <g class="box-lid">
+            <rect x="28" y="80" width="120" height="26" rx="8" fill="#753d33" stroke="rgba(255,225,195,0.34)" stroke-width="1.5"/>
+            <rect x="81" y="80" width="14" height="26" fill="#f4a261"/>
+            <!-- Ribbon Bow -->
+            <path d="M88 80 C76 62, 54 64, 60 78 C64 86, 78 82, 88 80 Z" fill="#f4a261"/>
+            <path d="M88 80 C100 62, 122 64, 116 78 C112 86, 98 82, 88 80 Z" fill="#f7b278"/>
+            <circle cx="88" cy="79" r="5" fill="#ffd166"/>
+          </g>
+        </svg>
+      </div>
+
+      <button class="open-btn" id="open-btn" type="button">Открыть новогодний кекс</button>
+
+      <div class="reveal" aria-live="polite">
+        <div class="reveal-inner">
+          <div class="divider"></div>
+          <div class="message">
+            <p>
+              Пусть <strong>2027 год</strong> будет максимально вкусным и приятным — примерно как свежий кексик к утреннему кофе, когда никуда не нужно спешить.
+            </p>
+            <p>
+              Желаю тебе побольше крутых моментов, лёгких будней (чтобы даже понедельники не бесили), поменьше поводов нервничать и побольше — просто радоваться жизни.
+            </p>
+            <p>
+              Пусть желания сбываются красиво и вовремя, кофе всегда будет идеальным, вкусняшки не заканчиваются, а рядом неизменно будут люди, с которыми уютно и которые заряжают на позитив.
+            </p>
+            <p>
+              И отдельный пункт на 2027: пусть деньги с удовольствием уходят на твои хотелки, радости и нужды — а не на новых лошадей. Вот правда, <strong>не на лошадей</strong>.
+            </p>
+            <p>
+              А если вдруг год подкинет немного хаоса в духе <strong>«Отеля Хазбин»</strong> — пусть всегда будет классный настрой, хороший саундтрек и своя уютная компания, с которой всё превращается в весёлую историю.
+            </p>
+            <p>
+              С Новым годом!
+            </p>
+          </div>
+
+          <div class="fortune-box">
+            <div class="fortune-title">
+              <span>Выбери мини-пожелание на 2027:</span>
+            </div>
+            <div class="chips" id="chips">
+              <button class="chip active" type="button" data-idx="0">Кофе-удача</button>
+              <button class="chip" type="button" data-idx="1">Лёгкие будни</button>
+              <button class="chip" type="button" data-idx="2">Сладкий бонус</button>
+              <button class="chip" type="button" data-idx="3">Вайб-щит</button>
+              <button class="chip" type="button" data-idx="4">Сюрприз года</button>
+              <button class="chip" type="button" data-idx="5">Бюджет 2027</button>
+              <button class="chip" type="button" data-idx="6">Люкс в Отеле</button>
+            </div>
+            <div class="fortune-output" id="fortune-output">
+              В 2027 году бариста будет угадывать твоё настроение по взгляду, а каждый кофе окажется ровно той температуры, которая нужна.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const card = document.getElementById('card');
+      const trigger = document.getElementById('cupcake-trigger');
+      const openBtn = document.getElementById('open-btn');
+      const lead = document.getElementById('lead');
+      const chips = document.querySelectorAll('.chip');
+      const fortuneOutput = document.getElementById('fortune-output');
+      const canvas = document.getElementById('confetti-canvas');
+      const ctx = canvas.getContext('2d');
+
+      const fortunes = [
+        'В 2027 году бариста будет угадывать твоё настроение по взгляду, а каждый кофе окажется ровно той температуры, которая нужна.',
+        'Официальное разрешение: чтобы все скучные задачи решались в два раза быстрее, а свободного времени на приятные мелочи хватало всегда.',
+        'Все самые вкусные десерты этого года автоматически получают статус «исключительно для настроения» и работают на плюс к счастью.',
+        'На 2027 активирован антистресс-фильтр: мимо проходят только тёплые люди, хорошие новости и поводы искренне посмеяться.',
+        'Где-то ближе к середине года тебя ждёт внезапный классный момент, после которого захочется сказать: «О, а это было реально круто!»',
+        'Финансовый прогноз на 2027: бюджет уверенно идёт на твои хотелки, отдых и приятности. Новые лошади официально сняты с повестки. (Ну правда, хватит лошадей.)',
+        'VIP-бронь в стиле «Отеля Хазбин» одобрена: максимум харизмы, ноль скуки и только крутые сюжетные повороты в 2027!'
+      ];
+
+      let width = 0, height = 0, dpr = 1;
+      const snow = [];
+      const confetti = [];
+      let isOpened = false;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSnow() {
+        snow.length = 0;
+        const count = Math.min(70, Math.max(32, Math.floor(window.innerWidth / 18)));
+        for (let i = 0; i < count; i++) {
+          snow.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 2 + 0.8,
+            vy: Math.random() * 0.55 + 0.22,
+            phase: Math.random() * Math.PI * 2,
+            alpha: Math.random() * 0.4 + 0.16,
+            warm: Math.random() > 0.5
+          });
+        }
+      }
+
+      function burstConfetti(cx, cy, count = 65) {
+        const palette = ['#f4a261', '#e76f7a', '#ffd166', '#fff1dc', '#8ad6ca', '#ff9f87'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 6 + 2;
+          confetti.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.6,
+            w: Math.random() * 7 + 4,
+            h: Math.random() * 4 + 2.5,
+            rot: Math.random() * Math.PI * 2,
+            vrot: (Math.random() - 0.5) * 0.22,
+            color: palette[Math.floor(Math.random() * palette.length)],
+            life: 1,
+            decay: Math.random() * 0.011 + 0.008
+          });
+        }
+      }
+
+      function loop() {
+        ctx.clearRect(0, 0, width, height);
+
+        for (const s of snow) {
+          s.phase += 0.014;
+          s.x += Math.sin(s.phase) * 0.35;
+          s.y += s.vy;
+          if (s.y > height + 10) {
+            s.y = -8;
+            s.x = Math.random() * width;
+          }
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.warm
+            ? `rgba(255, 224, 185, ${s.alpha})`
+            : `rgba(255, 248, 240, ${s.alpha})`;
+          ctx.fill();
+        }
+
+        for (let i = confetti.length - 1; i >= 0; i--) {
+          const c = confetti[i];
+          c.x += c.vx;
+          c.y += c.vy;
+          c.vx *= 0.985;
+          c.vy += 0.14;
+          c.rot += c.vrot;
+          c.life -= c.decay;
+          if (c.life <= 0) {
+            confetti.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.translate(c.x, c.y);
+          ctx.rotate(c.rot);
+          ctx.globalAlpha = c.life;
+          ctx.fillStyle = c.color;
+          ctx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h);
+          ctx.restore();
+        }
+
+        requestAnimationFrame(loop);
+      }
+
+      resize();
+      initSnow();
+      loop();
+      window.addEventListener('resize', resize);
+
+      function openGift() {
+        const rect = trigger.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        if (!isOpened) {
+          isOpened = true;
+          card.classList.add('opened');
+          openBtn.textContent = 'Ещё конфетти';
+          lead.textContent = 'Свеча горит, кексик на месте — самое время загадывать хорошее.';
+          burstConfetti(cx, cy, 85);
+        } else {
+          burstConfetti(cx, cy, 52);
+        }
+      }
+
+      trigger.addEventListener('click', openGift);
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          openGift();
+        }
+      });
+      openBtn.addEventListener('click', openGift);
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          chips.forEach(c => c.classList.remove('active'));
+          chip.classList.add('active');
+          const idx = Number(chip.dataset.idx);
+          fortuneOutput.classList.add('swap');
+          setTimeout(() => {
+            fortuneOutput.textContent = fortunes[idx];
+            fortuneOutput.classList.remove('swap');
+          }, 180);
+          const rect = chip.getBoundingClientRect();
+          burstConfetti(rect.left + rect.width / 2, rect.top + rect.height / 2, 18);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

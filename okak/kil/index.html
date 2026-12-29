@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>С Новым 2027 годом, Кил</title>
+  <style>
+    :root {
+      --bg-a: #090e17;
+      --bg-b: #101929;
+      --card-bg: rgba(18, 25, 40, 0.62);
+      --card-border: rgba(255, 255, 255, 0.09);
+      --text-main: #f3f1eb;
+      --text-muted: #9aa7bc;
+      --accent: #f3be6b;
+      --accent-soft: rgba(243, 190, 107, 0.16);
+      --glow-opacity: 0;
+      --warm-shift: 0;
+      --radius: 24px;
+    }
+
+    body.mood-on {
+      --card-bg: rgba(27, 24, 34, 0.72);
+      --card-border: rgba(243, 190, 107, 0.24);
+      --text-muted: #c2b9ae;
+      --glow-opacity: 1;
+      --warm-shift: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      min-height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background: radial-gradient(circle at 50% 0%, #152238 0%, var(--bg-b) 42%, var(--bg-a) 100%);
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100svh;
+      padding: 88px 18px 42px;
+      position: relative;
+      transition: background 1.2s ease;
+    }
+
+    /* Ambient warm layer that fades in when mood is toggled */
+    .ambient-warm {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: var(--glow-opacity);
+      transition: opacity 1.3s ease;
+      background:
+        radial-gradient(ellipse 65% 48% at 50% 12%, rgba(243, 179, 86, 0.20) 0%, rgba(243, 179, 86, 0) 70%),
+        radial-gradient(circle at 18% 72%, rgba(226, 138, 89, 0.10) 0%, transparent 55%),
+        radial-gradient(circle at 82% 78%, rgba(243, 198, 120, 0.10) 0%, transparent 55%);
+    }
+
+    #snow-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    /* Fairy lights garland */
+    .garland-wrap {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 92px;
+      z-index: 3;
+      pointer-events: none;
+      display: flex;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .garland-svg {
+      width: 100%;
+      min-width: 540px;
+      max-width: 1400px;
+      height: 92px;
+    }
+
+    .bulb-glow {
+      opacity: 0;
+      transition: opacity 0.7s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .bulb-core {
+      fill: #394457;
+      transition: fill 0.6s ease, filter 0.6s ease;
+    }
+
+    .bulb.lit .bulb-glow {
+      opacity: 0.9;
+      animation: softPulse var(--pulse-dur, 3.2s) ease-in-out infinite;
+    }
+
+    .bulb.lit .bulb-core {
+      fill: var(--bulb-color, #ffd58a);
+      filter: drop-shadow(0 0 8px var(--bulb-color, #ffd58a));
+    }
+
+    @keyframes softPulse {
+      0%, 100% { opacity: 0.75; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.08); }
+    }
+
+    /* Main container */
+    .container {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .card {
+      width: 100%;
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 36px 28px 32px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 24px 60px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: background 1s ease, border-color 1s ease, box-shadow 1s ease;
+      text-align: center;
+    }
+
+    body.mood-on .card {
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.5),
+        0 0 55px rgba(243, 184, 96, 0.12),
+        inset 0 1px 0 rgba(255, 224, 168, 0.16);
+    }
+
+    .year-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      margin-bottom: 22px;
+      transition: color 0.8s ease, border-color 0.8s ease, background 0.8s ease;
+    }
+
+    body.mood-on .year-badge {
+      color: var(--accent);
+      background: var(--accent-soft);
+      border-color: rgba(243, 190, 107, 0.28);
+    }
+
+    .status-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #6c7a91;
+      transition: background 0.8s ease, box-shadow 0.8s ease;
+    }
+
+    body.mood-on .status-dot {
+      background: var(--accent);
+      box-shadow: 0 0 10px var(--accent);
+    }
+
+    h1 {
+      font-size: clamp(32px, 8vw, 44px);
+      font-weight: 600;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin-bottom: 12px;
+    }
+
+    .subtitle {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 38ch;
+      margin: 0 auto 28px;
+      transition: color 0.8s ease;
+    }
+
+    /* Minimalist toggle switch button */
+    .mood-control {
+      display: flex;
+      justify-content: center;
+    }
+
+    .mood-btn {
+      appearance: none;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.05);
+      color: var(--text-main);
+      padding: 10px 18px 10px 12px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.2s ease, border-color 0.5s ease, background 0.5s ease, box-shadow 0.5s ease;
+      max-width: 100%;
+    }
+
+    .mood-btn:hover {
+      border-color: rgba(243, 190, 107, 0.45);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mood-btn:active {
+      transform: scale(0.97);
+    }
+
+    .mood-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    body.mood-on .mood-btn {
+      border-color: rgba(243, 190, 107, 0.45);
+      background: rgba(243, 190, 107, 0.13);
+      box-shadow: 0 0 28px rgba(243, 190, 107, 0.16);
+    }
+
+    .switch-track {
+      position: relative;
+      width: 48px;
+      height: 28px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+      transition: background 0.45s ease;
+    }
+
+    body.mood-on .switch-track {
+      background: linear-gradient(135deg, #f3be6b, #e39a56);
+    }
+
+    .switch-thumb {
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #e9edf5;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+      transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), background 0.4s ease;
+    }
+
+    body.mood-on .switch-thumb {
+      transform: translateX(20px);
+      background: #fff8ea;
+    }
+
+    /* Greeting reveal area */
+    .message-wrapper {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease 0.25s;
+    }
+
+    body.mood-on .message-wrapper {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .message-inner {
+      overflow: hidden;
+    }
+
+    .divider {
+      width: 48px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(243, 190, 107, 0.55), transparent);
+      margin: 28px auto 24px;
+    }
+
+    .greeting-text {
+      text-align: left;
+      font-size: 16px;
+      line-height: 1.72;
+      color: #ede7dc;
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+    }
+
+    .greeting-text strong {
+      color: var(--accent);
+      font-weight: 500;
+    }
+
+    .signature {
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .spark-btn {
+      appearance: none;
+      border: 1px solid rgba(243, 190, 107, 0.28);
+      background: rgba(243, 190, 107, 0.08);
+      color: var(--accent);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-family: inherit;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.25s ease, transform 0.2s ease;
+    }
+
+    .spark-btn:hover {
+      background: rgba(243, 190, 107, 0.16);
+    }
+
+    .spark-btn:active {
+      transform: scale(0.95);
+    }
+
+    .hint {
+      margin-top: 18px;
+      font-size: 12px;
+      color: rgba(154, 167, 188, 0.65);
+      letter-spacing: 0.03em;
+      transition: opacity 0.5s ease;
+    }
+
+    body.mood-on .hint {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 78px 14px 32px;
+      }
+
+      .card {
+        padding: 30px 20px 26px;
+        border-radius: 20px;
+      }
+
+      .greeting-text {
+        font-size: 15.2px;
+        line-height: 1.68;
+      }
+
+      .mood-btn {
+        font-size: 14px;
+        padding: 9px 15px 9px 10px;
+        gap: 11px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .bulb.lit .bulb-glow { animation: none; }
+      .message-wrapper, .ambient-warm, .card, .switch-thumb { transition-duration: 0.2s; }
+    }
+  </style>
+</head>
+<body>
+  <div class="ambient-warm" aria-hidden="true"></div>
+  <canvas id="snow-canvas" aria-hidden="true"></canvas>
+
+  <!-- Minimalist Fairy Lights -->
+  <div class="garland-wrap" aria-hidden="true">
+    <svg class="garland-svg" viewBox="0 0 1200 92" preserveAspectRatio="xMidYMin slice">
+      <path d="M -20 14 Q 150 58 320 20 T 680 22 T 1040 18 T 1220 28"
+            fill="none" stroke="rgba(255,255,255,0.16)" stroke-width="1.6" />
+      <g id="bulbs-layer"></g>
+    </svg>
+  </div>
+
+  <main class="container">
+    <section class="card" aria-live="polite">
+      <div class="year-badge">
+        <span class="status-dot"></span>
+        <span>2026 &rarr; 2027</span>
+      </div>
+
+      <h1>Кил, с наступающим</h1>
+      <p class="subtitle" id="subtitle">
+        Пока тут просто тихий зимний вечер. Нажми переключатель, чтобы добавить немного тепла и открыть поздравление.
+      </p>
+
+      <div class="mood-control">
+        <button class="mood-btn" id="mood-toggle" type="button" aria-pressed="false">
+          <span class="switch-track" aria-hidden="true">
+            <span class="switch-thumb"></span>
+          </span>
+          <span id="btn-label">Включить новогоднее настроение</span>
+        </button>
+      </div>
+
+      <div class="message-wrapper" id="message-wrapper">
+        <div class="message-inner">
+          <div class="divider"></div>
+          <div class="greeting-text">
+            <p>
+              Спасибо за этот год — за то, что он был именно таким, какой был: с хорошими моментами, со сложными днями и всем остальным между ними.
+            </p>
+            <p>
+              Хочу пожелать тебе спокойного и по-настоящему крутого <strong>2027 года</strong>. Без лишней суеты, но с живыми эмоциями, классными идеями и ощущением, что всё складывается в нужную сторону.
+            </p>
+            <p>
+              Пусть в нём будет побольше <strong>памятных и добрых моментов</strong> — таких, после которых остаётся тихое тепло. Пусть хватает сил и времени на все твои планы, вдохновение не теряется по дороге, а по пути попадаются приятные мелочи и хорошие сюрпризы.
+            </p>
+            <p>
+              И пусть закон равноценного обмена в этом году почаще работает в твою пользу — с таким же добрым и тёплым запалом, как у Ала.
+            </p>
+            <p>
+              И чтобы рядом всегда были люди, с которыми просто, спокойно и легко.
+            </p>
+            <p>
+              С Новым годом!
+            </p>
+          </div>
+          <div class="signature">
+            <span>С тёплыми пожеланиями на 2027</span>
+            <button class="spark-btn" id="spark-btn" type="button">Ещё огоньков</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <p class="hint">Зима тихая, но гирлянда работает исправно</p>
+  </main>
+
+  <script>
+    (function () {
+      const bulbsLayer = document.getElementById('bulbs-layer');
+      const toggleBtn = document.getElementById('mood-toggle');
+      const btnLabel = document.getElementById('btn-label');
+      const subtitle = document.getElementById('subtitle');
+      const sparkBtn = document.getElementById('spark-btn');
+      const canvas = document.getElementById('snow-canvas');
+      const ctx = canvas.getContext('2d');
+
+      // Generate fairy light bulbs along the SVG curve
+      const bulbColors = ['#ffd58a', '#ffbe76', '#ffe8b8', '#f5a87a', '#ffdc97'];
+      const bulbCoords = [
+        [75, 31], [155, 39], [235, 33], [320, 20],
+        [410, 14], [500, 11], [590, 14], [680, 22],
+        [770, 32], [860, 33], [950, 26], [1040, 18], [1125, 19]
+      ];
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const bulbs = bulbCoords.map(([x, y], idx) => {
+        const g = document.createElementNS(svgNS, 'g');
+        g.setAttribute('class', 'bulb');
+        const color = bulbColors[idx % bulbColors.length];
+        g.style.setProperty('--bulb-color', color);
+        g.style.setProperty('--pulse-dur', (2.6 + (idx % 4) * 0.65).toFixed(2) + 's');
+
+        const cord = document.createElementNS(svgNS, 'line');
+        cord.setAttribute('x1', x);
+        cord.setAttribute('y1', y);
+        cord.setAttribute('x2', x);
+        cord.setAttribute('y2', y + 10);
+        cord.setAttribute('stroke', 'rgba(255,255,255,0.22)');
+        cord.setAttribute('stroke-width', '1.4');
+
+        const cap = document.createElementNS(svgNS, 'rect');
+        cap.setAttribute('x', x - 3.5);
+        cap.setAttribute('y', y + 9);
+        cap.setAttribute('width', '7');
+        cap.setAttribute('height', '4.5');
+        cap.setAttribute('rx', '1.5');
+        cap.setAttribute('fill', '#2a3342');
+
+        const glow = document.createElementNS(svgNS, 'circle');
+        glow.setAttribute('class', 'bulb-glow');
+        glow.setAttribute('cx', x);
+        glow.setAttribute('cy', y + 19);
+        glow.setAttribute('r', '22');
+        glow.setAttribute('fill', `url(#glowGrad-${idx % bulbColors.length})`);
+
+        const core = document.createElementNS(svgNS, 'ellipse');
+        core.setAttribute('class', 'bulb-core');
+        core.setAttribute('cx', x);
+        core.setAttribute('cy', y + 18.5);
+        core.setAttribute('rx', '4.8');
+        core.setAttribute('ry', '6.2');
+
+        g.appendChild(cord);
+        g.appendChild(glow);
+        g.appendChild(cap);
+        g.appendChild(core);
+        bulbsLayer.appendChild(g);
+        return g;
+      });
+
+      // Add SVG radial gradients for soft light halos
+      const defs = document.createElementNS(svgNS, 'defs');
+      bulbColors.forEach((hex, idx) => {
+        const rg = document.createElementNS(svgNS, 'radialGradient');
+        rg.setAttribute('id', `glowGrad-${idx}`);
+        const s1 = document.createElementNS(svgNS, 'stop');
+        s1.setAttribute('offset', '0%');
+        s1.setAttribute('stop-color', hex);
+        s1.setAttribute('stop-opacity', '0.55');
+        const s2 = document.createElementNS(svgNS, 'stop');
+        s2.setAttribute('offset', '100%');
+        s2.setAttribute('stop-color', hex);
+        s2.setAttribute('stop-opacity', '0');
+        rg.appendChild(s1);
+        rg.appendChild(s2);
+        defs.appendChild(rg);
+      });
+      bulbsLayer.parentNode.insertBefore(defs, bulbsLayer);
+
+      // Canvas snow & golden sparks
+      let width = 0, height = 0, dpr = 1;
+      const flakes = [];
+      const sparks = [];
+      let moodOn = false;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth;
+        height = window.innerHeight;
+        canvas.width = Math.floor(width * dpr);
+        canvas.height = Math.floor(height * dpr);
+        canvas.style.width = width + 'px';
+        canvas.style.height = height + 'px';
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSnow() {
+        flakes.length = 0;
+        const count = Math.min(85, Math.max(40, Math.floor(window.innerWidth / 16)));
+        for (let i = 0; i < count; i++) {
+          flakes.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 2.1 + 0.7,
+            vy: Math.random() * 0.55 + 0.25,
+            vx: Math.random() * 0.4 - 0.2,
+            phase: Math.random() * Math.PI * 2,
+            alpha: Math.random() * 0.45 + 0.2,
+            warm: Math.random() > 0.72
+          });
+        }
+      }
+
+      function spawnSparks(originX, originY, count = 42) {
+        const colors = ['#ffe2a8', '#f3be6b', '#ffcf87', '#ffffff', '#f5a978'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 3.8 + 1.2;
+          sparks.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 1.1,
+            r: Math.random() * 2.8 + 1.2,
+            life: 1,
+            decay: Math.random() * 0.014 + 0.009,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function animate() {
+        ctx.clearRect(0, 0, width, height);
+
+        // Snowflakes
+        for (const f of flakes) {
+          f.phase += 0.012;
+          f.x += f.vx + Math.sin(f.phase) * 0.28;
+          f.y += f.vy * (moodOn ? 1.15 : 0.9);
+          if (f.y > height + 10) {
+            f.y = -8;
+            f.x = Math.random() * width;
+          }
+          if (f.x < -10) f.x = width + 8;
+          if (f.x > width + 10) f.x = -8;
+
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          if (moodOn && f.warm) {
+            ctx.fillStyle = `rgba(255, 224, 158, ${Math.min(0.85, f.alpha + 0.18)})`;
+          } else {
+            ctx.fillStyle = `rgba(235, 242, 255, ${f.alpha})`;
+          }
+          ctx.fill();
+        }
+
+        // Warm sparks
+        for (let i = sparks.length - 1; i >= 0; i--) {
+          const s = sparks[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.975;
+          s.vy += 0.045;
+          s.life -= s.decay;
+          if (s.life <= 0) {
+            sparks.splice(i, 1);
+            continue;
+          }
+          ctx.save();
+          ctx.globalAlpha = s.life;
+          ctx.beginPath();
+          ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          ctx.fillStyle = s.color;
+          ctx.shadowBlur = 10;
+          ctx.shadowColor = s.color;
+          ctx.fill();
+          ctx.restore();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      resize();
+      initSnow();
+      animate();
+      window.addEventListener('resize', resize);
+
+      let bulbTimers = [];
+      function clearBulbTimers() {
+        bulbTimers.forEach(t => clearTimeout(t));
+        bulbTimers = [];
+      }
+
+      function setMood(nextState) {
+        moodOn = nextState;
+        clearBulbTimers();
+        document.body.classList.toggle('mood-on', moodOn);
+        toggleBtn.setAttribute('aria-pressed', String(moodOn));
+
+        if (moodOn) {
+          btnLabel.textContent = 'Настроение включено';
+          subtitle.textContent = 'Гирлянда горит, год почти позади. Пусть 2027 будет твоим.';
+          bulbs.forEach((b, i) => {
+            const t = setTimeout(() => b.classList.add('lit'), i * 65);
+            bulbTimers.push(t);
+          });
+          const rect = toggleBtn.getBoundingClientRect();
+          spawnSparks(rect.left + rect.width / 2, rect.top + rect.height / 2, 48);
+          setTimeout(() => spawnSparks(width * 0.5, 42, 26), 420);
+        } else {
+          btnLabel.textContent = 'Включить новогоднее настроение';
+          subtitle.textContent = 'Пока тут просто тихий зимний вечер. Нажми переключатель, чтобы добавить немного тепла и открыть поздравление.';
+          bulbs.forEach(b => b.classList.remove('lit'));
+        }
+      }
+
+      toggleBtn.addEventListener('click', () => setMood(!moodOn));
+
+      sparkBtn.addEventListener('click', (e) => {
+        const rect = e.currentTarget.getBoundingClientRect();
+        spawnSparks(rect.left + rect.width / 2, rect.top, 46);
+        spawnSparks(width * (0.25 + Math.random() * 0.5), height * 0.25, 28);
+      });
+    })();
+  </script>
+</body>
+</html>

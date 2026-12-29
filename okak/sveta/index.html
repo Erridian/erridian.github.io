@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>С Новым 2027 годом, Света</title>
+  <style>
+    :root {
+      --bg-top: #101426;
+      --bg-bottom: #191a2e;
+      --card-bg: rgba(24, 24, 42, 0.68);
+      --card-border: rgba(232, 214, 184, 0.14);
+      --text-main: #f6f2eb;
+      --text-muted: #b5b2c9;
+      --gold: #f0ca86;
+      --gold-soft: rgba(240, 202, 134, 0.16);
+      --radius: 26px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+      color: var(--text-main);
+      background:
+        radial-gradient(circle at 50% 18%, #232645 0%, var(--bg-top) 48%, var(--bg-bottom) 100%);
+      min-height: 100svh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 28px 16px 40px;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    .warm-aura {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0;
+      transition: opacity 1.2s ease;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(240, 202, 134, 0.18) 0%, transparent 52%),
+        radial-gradient(circle at 20% 80%, rgba(196, 154, 212, 0.10) 0%, transparent 45%),
+        radial-gradient(circle at 80% 78%, rgba(240, 180, 118, 0.10) 0%, transparent 45%);
+    }
+
+    body.lit .warm-aura {
+      opacity: 1;
+    }
+
+    #sky-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .page {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 520px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: var(--radius);
+      padding: 34px 26px 30px;
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.48),
+        inset 0 1px 0 rgba(255, 244, 224, 0.12);
+      text-align: center;
+      transition: border-color 0.9s ease, box-shadow 0.9s ease;
+    }
+
+    body.lit .card {
+      border-color: rgba(240, 202, 134, 0.28);
+      box-shadow:
+        0 28px 70px rgba(0, 0, 0, 0.52),
+        0 0 60px rgba(240, 202, 134, 0.12),
+        inset 0 1px 0 rgba(255, 240, 208, 0.2);
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 12px;
+      letter-spacing: 0.16em;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(240, 202, 134, 0.26);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: clamp(29px, 7.6vw, 40px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.14;
+      margin-bottom: 10px;
+    }
+
+    .lead {
+      font-size: 15px;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 36ch;
+      margin: 0 auto 22px;
+    }
+
+    /* Interactive Snow Globe */
+    .globe-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 auto 22px;
+      cursor: pointer;
+      user-select: none;
+      width: fit-content;
+    }
+
+    .globe-wrap:focus-visible {
+      outline: 2px solid var(--gold);
+      outline-offset: 8px;
+      border-radius: 28px;
+    }
+
+    .globe-holder {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transform-origin: center bottom;
+    }
+
+    .globe-holder.shaking {
+      animation: shakeGlobe 0.65s ease-in-out;
+    }
+
+    @keyframes shakeGlobe {
+      0%, 100% { transform: rotate(0deg) translateX(0); }
+      18% { transform: rotate(-6deg) translateX(-4px); }
+      38% { transform: rotate(6deg) translateX(4px); }
+      58% { transform: rotate(-4deg) translateX(-2px); }
+      78% { transform: rotate(3deg) translateX(2px); }
+    }
+
+    .globe-sphere {
+      position: relative;
+      width: 196px;
+      height: 196px;
+      border-radius: 50%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 24%, #2d3560 0%, #191d36 62%, #111326 100%);
+      border: 2px solid rgba(255, 244, 224, 0.28);
+      box-shadow:
+        inset 0 -18px 34px rgba(10, 12, 24, 0.72),
+        inset 0 10px 24px rgba(255, 255, 255, 0.14),
+        0 14px 40px rgba(0, 0, 0, 0.45);
+      transition: box-shadow 0.9s ease, border-color 0.9s ease;
+    }
+
+    body.lit .globe-sphere {
+      border-color: rgba(240, 202, 134, 0.55);
+      box-shadow:
+        inset 0 -14px 30px rgba(240, 185, 102, 0.16),
+        inset 0 10px 24px rgba(255, 255, 255, 0.18),
+        0 0 46px rgba(240, 202, 134, 0.26),
+        0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    #globe-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .globe-scene {
+      position: absolute;
+      inset: 0;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+    }
+
+    .cabin-window {
+      fill: #4e4759;
+      transition: fill 0.8s ease, filter 0.8s ease;
+    }
+
+    body.lit .cabin-window {
+      fill: #ffd886;
+      filter: drop-shadow(0 0 6px #ffbe5c);
+    }
+
+    .globe-lights circle {
+      fill: #474a66;
+      transition: fill 0.7s ease, filter 0.7s ease;
+    }
+
+    body.lit .globe-lights circle {
+      fill: #ffe29e;
+      filter: drop-shadow(0 0 5px #f5b962);
+    }
+
+    .star-top {
+      fill: #6d6f8a;
+      transition: fill 0.8s ease, filter 0.8s ease;
+    }
+
+    body.lit .star-top {
+      fill: #fff0bd;
+      filter: drop-shadow(0 0 8px #f5c26b);
+    }
+
+    .globe-gloss {
+      position: absolute;
+      top: 14px;
+      left: 24px;
+      width: 58px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.36), rgba(255, 255, 255, 0));
+      transform: rotate(-30deg);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .globe-base {
+      margin-top: -16px;
+      position: relative;
+      z-index: 5;
+      width: 152px;
+      height: 44px;
+      border-radius: 10px 10px 16px 16px;
+      background: linear-gradient(180deg, #563b30 0%, #31201b 60%, #241612 100%);
+      border: 1px solid rgba(240, 202, 134, 0.34);
+      box-shadow: 0 12px 26px rgba(0, 0, 0, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .globe-plaque {
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      color: var(--gold);
+      background: rgba(20, 14, 12, 0.55);
+      border: 1px solid rgba(240, 202, 134, 0.35);
+      border-radius: 6px;
+      padding: 3px 12px;
+    }
+
+    .action-btn {
+      appearance: none;
+      border: 1px solid rgba(240, 202, 134, 0.42);
+      background: linear-gradient(135deg, rgba(240, 202, 134, 0.24), rgba(214, 152, 92, 0.18));
+      color: #fff4df;
+      font-family: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 12px 24px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.2s ease, background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .action-btn:hover {
+      background: linear-gradient(135deg, rgba(240, 202, 134, 0.34), rgba(214, 152, 92, 0.25));
+      box-shadow: 0 0 26px rgba(240, 202, 134, 0.2);
+    }
+
+    .action-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* Greeting reveal */
+    .reveal {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.9s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.8s ease 0.25s;
+    }
+
+    body.lit .reveal {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+
+    .reveal-inner {
+      overflow: hidden;
+    }
+
+    .divider {
+      width: 56px;
+      height: 1px;
+      margin: 26px auto 22px;
+      background: linear-gradient(90deg, transparent, rgba(240, 202, 134, 0.6), transparent);
+    }
+
+    .message {
+      text-align: left;
+      font-size: 15.8px;
+      line-height: 1.72;
+      color: #f0ebe2;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .message strong {
+      color: var(--gold);
+      font-weight: 500;
+    }
+
+    .footer-note {
+      margin-top: 20px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 13.5px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    @media (max-width: 480px) {
+      .card {
+        padding: 28px 18px 24px;
+        border-radius: 22px;
+      }
+
+      .globe-sphere {
+        width: 176px;
+        height: 176px;
+      }
+
+      .globe-base {
+        width: 138px;
+        height: 40px;
+      }
+
+      .message {
+        font-size: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="warm-aura" aria-hidden="true"></div>
+  <canvas id="sky-canvas" aria-hidden="true"></canvas>
+
+  <main class="page">
+    <section class="card">
+      <div class="eyebrow">Зимняя сказка &middot; 2027</div>
+      <h1>Света, с Новым годом!</h1>
+      <p class="lead" id="lead">
+        Встряхни снежный шар, чтобы внутри закружился снег, зажёгся свет в окнах и открылось поздравление.
+      </p>
+
+      <div class="globe-wrap" id="globe-trigger" role="button" tabindex="0" aria-label="Встряхнуть снежный шар">
+        <div class="globe-holder" id="globe-holder">
+          <div class="globe-sphere">
+            <svg class="globe-scene" viewBox="0 0 196 196" aria-hidden="true">
+              <!-- Moon / star glow -->
+              <circle class="star-top" cx="132" cy="48" r="10" />
+              <path class="star-top" d="M62 42 L64 49 L71 51 L64 53 L62 60 L60 53 L53 51 L60 49 Z" opacity="0.85" />
+              <!-- Background pines -->
+              <path d="M28 148 L46 98 L64 148 Z" fill="#23384a"/>
+              <path d="M32 130 L46 94 L60 130 Z" fill="#2c465c"/>
+              <path d="M132 148 L150 92 L168 148 Z" fill="#1f3243"/>
+              <path d="M136 126 L150 88 L164 126 Z" fill="#294257"/>
+              <!-- Little lights on right tree -->
+              <g class="globe-lights">
+                <circle cx="148" cy="108" r="2.2"/>
+                <circle cx="155" cy="118" r="2.2"/>
+                <circle cx="144" cy="126" r="2.2"/>
+                <circle cx="46" cy="112" r="2.1"/>
+                <circle cx="40" cy="126" r="2.1"/>
+                <circle cx="53" cy="134" r="2.1"/>
+              </g>
+              <!-- Cozy Cabin -->
+              <rect x="74" y="118" width="48" height="36" rx="2" fill="#4f3738"/>
+              <path d="M66 120 L98 94 L130 120 Z" fill="#2e2226"/>
+              <!-- Snow on roof -->
+              <path d="M66 120 Q98 90 130 120 Q116 112 98 102 Q80 112 66 120 Z" fill="#e8eef7"/>
+              <!-- Chimney -->
+              <rect x="111" y="96" width="9" height="16" fill="#3a282a"/>
+              <!-- Door -->
+              <rect x="93" y="134" width="10" height="20" rx="2" fill="#362222"/>
+              <!-- Warm glowing windows -->
+              <rect class="cabin-window" x="79" y="128" width="10" height="10" rx="1.5"/>
+              <rect class="cabin-window" x="107" y="128" width="10" height="10" rx="1.5"/>
+              <rect class="cabin-window" x="94" y="108" width="8" height="8" rx="4"/>
+              <!-- Snow drift ground -->
+              <path d="M0 154 Q52 140 98 150 Q146 160 196 146 L196 196 L0 196 Z" fill="#dfe8f4"/>
+              <path d="M0 162 Q64 150 122 162 Q160 168 196 156 L196 196 L0 196 Z" fill="#c7d5e8"/>
+            </svg>
+            <canvas id="globe-canvas"></canvas>
+            <div class="globe-gloss"></div>
+          </div>
+          <div class="globe-base">
+            <div class="globe-plaque">2027</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="action-btn" id="shake-btn" type="button">Встряхнуть шар и зажечь огоньки</button>
+
+      <div class="reveal" aria-live="polite">
+        <div class="reveal-inner">
+          <div class="divider"></div>
+          <div class="message">
+            <p>
+              Хочу пожелать тебе по-настоящему <strong>уютного и светлого 2027 года</strong> — такого, в котором много тепла, спокойной радости и приятных вечеров.
+            </p>
+            <p>
+              Пусть в новом году попадаются только классные сюжеты: интересные истории, хорошие книги, фильмы с той самой атмосферой и события, которые хочется надолго запомнить.
+            </p>
+            <p>
+              А ещё — поменьше непонятливых людей, которым приходится с нуля объяснять Excel. Но если вдруг такие всё же попадутся, пусть всегда будет под рукой запас <strong>хамона из JoJo</strong> — чисто на всякий случай, для профилактики.
+            </p>
+            <p>
+              И самое главное — побольше простых, живых поводов искренне улыбаться каждый день.
+            </p>
+            <p>
+              С наступающим Новым годом!
+            </p>
+          </div>
+          <div class="footer-note">
+            Можно нажимать на шар ещё, чтобы снова поднять метель внутри
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const trigger = document.getElementById('globe-trigger');
+      const holder = document.getElementById('globe-holder');
+      const shakeBtn = document.getElementById('shake-btn');
+      const lead = document.getElementById('lead');
+
+      const skyCanvas = document.getElementById('sky-canvas');
+      const skyCtx = skyCanvas.getContext('2d');
+
+      const globeCanvas = document.getElementById('globe-canvas');
+      const globeCtx = globeCanvas.getContext('2d');
+
+      let sw = 0, sh = 0, dpr = 1;
+      const outerSnow = [];
+      const stardust = [];
+      const innerSnow = [];
+      let swirlBoost = 0;
+      let isLit = false;
+
+      function resize() {
+        dpr = Math.min(window.devicePixelRatio || 1, 2);
+        sw = window.innerWidth;
+        sh = window.innerHeight;
+        skyCanvas.width = Math.floor(sw * dpr);
+        skyCanvas.height = Math.floor(sh * dpr);
+        skyCanvas.style.width = sw + 'px';
+        skyCanvas.style.height = sh + 'px';
+        skyCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+        const gSize = globeCanvas.parentElement.clientWidth || 196;
+        globeCanvas.width = Math.floor(gSize * dpr);
+        globeCanvas.height = Math.floor(gSize * dpr);
+        globeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      function initSnow() {
+        outerSnow.length = 0;
+        const count = Math.min(72, Math.max(34, Math.floor(window.innerWidth / 17)));
+        for (let i = 0; i < count; i++) {
+          outerSnow.push({
+            x: Math.random() * window.innerWidth,
+            y: Math.random() * window.innerHeight,
+            r: Math.random() * 2 + 0.7,
+            vy: Math.random() * 0.5 + 0.2,
+            phase: Math.random() * Math.PI * 2,
+            alpha: Math.random() * 0.4 + 0.18
+          });
+        }
+
+        innerSnow.length = 0;
+        for (let i = 0; i < 65; i++) {
+          innerSnow.push({
+            x: Math.random() * 196,
+            y: Math.random() * 196,
+            r: Math.random() * 2.1 + 0.8,
+            vx: (Math.random() - 0.5) * 0.5,
+            vy: Math.random() * 0.6 + 0.25,
+            alpha: Math.random() * 0.65 + 0.25
+          });
+        }
+      }
+
+      function emitStardust(cx, cy, count = 44) {
+        const colors = ['#ffe5a8', '#f0ca86', '#fff8e8', '#d7c4f0'];
+        for (let i = 0; i < count; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = Math.random() * 3.6 + 0.9;
+          stardust.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 0.8,
+            r: Math.random() * 2.6 + 1,
+            life: 1,
+            decay: Math.random() * 0.012 + 0.008,
+            color: colors[Math.floor(Math.random() * colors.length)]
+          });
+        }
+      }
+
+      function animate() {
+        // Outer sky
+        skyCtx.clearRect(0, 0, sw, sh);
+        for (const f of outerSnow) {
+          f.phase += 0.012;
+          f.x += Math.sin(f.phase) * 0.3;
+          f.y += f.vy;
+          if (f.y > sh + 8) { f.y = -6; f.x = Math.random() * sw; }
+          skyCtx.beginPath();
+          skyCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          skyCtx.fillStyle = isLit
+            ? `rgba(255, 240, 212, ${f.alpha})`
+            : `rgba(232, 238, 255, ${f.alpha})`;
+          skyCtx.fill();
+        }
+
+        for (let i = stardust.length - 1; i >= 0; i--) {
+          const s = stardust[i];
+          s.x += s.vx;
+          s.y += s.vy;
+          s.vx *= 0.97;
+          s.vy += 0.025;
+          s.life -= s.decay;
+          if (s.life <= 0) { stardust.splice(i, 1); continue; }
+          skyCtx.save();
+          skyCtx.globalAlpha = s.life;
+          skyCtx.fillStyle = s.color;
+          skyCtx.shadowBlur = 10;
+          skyCtx.shadowColor = s.color;
+          skyCtx.beginPath();
+          skyCtx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+          skyCtx.fill();
+          skyCtx.restore();
+        }
+
+        // Inner snow globe
+        const gSize = globeCanvas.parentElement.clientWidth || 196;
+        globeCtx.clearRect(0, 0, gSize, gSize);
+        if (swirlBoost > 0.01) swirlBoost *= 0.985;
+        else swirlBoost = 0;
+
+        for (const f of innerSnow) {
+          if (swirlBoost > 0.05) {
+            const dx = f.x - gSize / 2;
+            const dy = f.y - gSize / 2;
+            f.x += (-dy * 0.018 + (Math.random() - 0.5) * 1.4) * swirlBoost;
+            f.y += (dx * 0.012 - 0.9 + Math.random() * 1.2) * swirlBoost;
+          } else {
+            f.x += f.vx;
+            f.y += f.vy;
+          }
+
+          if (f.y > gSize + 4) { f.y = -4; f.x = Math.random() * gSize; }
+          if (f.y < -6) f.y = gSize - 10;
+          if (f.x < -6) f.x = gSize + 4;
+          if (f.x > gSize + 6) f.x = -4;
+
+          globeCtx.beginPath();
+          globeCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          globeCtx.fillStyle = isLit
+            ? `rgba(255, 248, 228, ${f.alpha})`
+            : `rgba(235, 244, 255, ${f.alpha})`;
+          globeCtx.fill();
+        }
+
+        requestAnimationFrame(animate);
+      }
+
+      resize();
+      initSnow();
+      animate();
+      window.addEventListener('resize', resize);
+
+      function shakeGlobe() {
+        holder.classList.remove('shaking');
+        void holder.offsetWidth;
+        holder.classList.add('shaking');
+
+        swirlBoost = 1.9;
+        const rect = trigger.getBoundingClientRect();
+        emitStardust(rect.left + rect.width / 2, rect.top + rect.height / 2 - 12, isLit ? 32 : 54);
+
+        if (!isLit) {
+          isLit = true;
+          document.body.classList.add('lit');
+          shakeBtn.textContent = 'Встряхнуть ещё раз';
+          lead.textContent = 'Огоньки горят, снег кружится. Тёплого тебе 2027 года!';
+        }
+      }
+
+      trigger.addEventListener('click', shakeGlobe);
+      trigger.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          shakeGlobe();
+        }
+      });
+      shakeBtn.addEventListener('click', shakeGlobe);
+    })();
+  </script>
+</body>
+</html>
